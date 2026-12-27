@@ -31,21 +31,21 @@ function EquipCard({ name, Icon, hasData, starVal, shieldVal, featured, grow }) 
         >
           <Icon style={{ fontSize: 13 }} />
         </div>
-        <span className="text-white text-[10px] font-semibold truncate">{name}</span>
+        <span className="text-white text-[11px] font-semibold truncate">{name}</span>
       </div>
       <div className="flex items-center gap-1">
-        <span className="text-[10px] w-2.5 text-center" style={{ color: "#a855f7" }}>★</span>
-        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 4, background: "rgba(255,255,255,0.1)" }}>
+        <span className="text-[11px] w-3 text-center" style={{ color: "#a855f7" }}>★</span>
+        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 5, background: "rgba(255,255,255,0.15)" }}>
           <div className="h-full rounded-full" style={{ width: pct(starVal), background: "#a855f7" }} />
         </div>
-        <span className="text-[8px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.6)" }}>{starVal}/10</span>
+        <span className="text-[9px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.7)" }}>{starVal}/10</span>
       </div>
       <div className="flex items-center gap-1">
-        <span className="text-[10px] w-2.5 text-center" style={{ color: "#22c55e" }}>●</span>
-        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 4, background: "rgba(255,255,255,0.1)" }}>
+        <span className="text-[11px] w-3 text-center" style={{ color: "#22c55e" }}>●</span>
+        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 5, background: "rgba(255,255,255,0.15)" }}>
           <div className="h-full rounded-full" style={{ width: pct(shieldVal), background: "#22c55e" }} />
         </div>
-        <span className="text-[8px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.6)" }}>{shieldVal}/10</span>
+        <span className="text-[9px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.7)" }}>{shieldVal}/10</span>
       </div>
     </div>
   );
@@ -549,7 +549,7 @@ export default function Home() {
       <div className="flex items-center gap-2 mb-2 w-full max-w-sm md:max-w-[550px] mx-auto">
 
         {/* Left cards: Runner, T-Shirt, Socks */}
-        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 80 }}>
+        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 92 }}>
           {[
             { key: "Character", name: "Runner",  Icon: FaRunning,     featured: true },
             { key: "T-Shirt",   name: "T-Shirt", Icon: FaTshirt,      featured: false },
@@ -575,7 +575,7 @@ export default function Home() {
         </div>
 
         {/* Right cards: Watch, Shorts, Shoes */}
-        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 80 }}>
+        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 92 }}>
           {[
             { key: "Watch",  name: "Watch",  Icon: GiWatch       },
             { key: "Shorts", name: "Shorts", Icon: GiShorts      },
