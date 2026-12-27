@@ -221,7 +221,7 @@ function AppShell({ children }) {
                   { href: "/dashboard", label: "Dashboard" },
                   { href: "/activities", label: "Activities" },
                   { href: "/statistics", label: "Statistics" },
-                  { href: "/shop", label: "Shop", isNew: true },
+                  { href: "/shop", label: "Shop" },
                 ].map(({ href, label, isNew }) => (
                   <Link key={href} href={href} className={`relative transition-colors ${pathname === href ? "text-white" : "text-gray-400 hover:text-white"}`}>
                     {label}
@@ -293,7 +293,7 @@ function AppShell({ children }) {
                 { href: "/statistics", label: "Stats", icon: (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M4 20V14m4 6V10m4 10V4m4 16v-6m4 6v-9"/></svg>
                 )},
-                { href: "/shop", label: "Shop", isNew: true, icon: (
+                { href: "/shop", label: "Shop", icon: (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>
                 )},
               ].map(({ href, label, icon, isNew }) => (

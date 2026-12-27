@@ -3,9 +3,53 @@
 
 import { useEffect, useState } from "react";
 import { useDefitPrice } from "../api/useDefitPrice/useDefitPrice";
-import { FaRunning, FaWalking, FaBiking, FaSwimmer } from "react-icons/fa";
+import { FaRunning, FaWalking, FaBiking, FaSwimmer, FaTshirt, FaSocks, FaShoePrints } from "react-icons/fa";
+import { GiShorts, GiWatch } from "react-icons/gi";
 import { sqrtPercent } from "@/lib/percent";
 import { isAndroidNative, hcCheckPermissions, hcReadActivities } from "../healthConnectBridge";
+
+function EquipCard({ name, Icon, hasData, starVal, shieldVal, featured, grow }) {
+  const pct = (v) => `${Math.min(100, Math.max(0, (v / 10) * 100))}%`;
+  return (
+    <div
+      className="rounded-lg px-1.5 py-1 flex flex-col gap-0.5"
+      style={{
+        background: "#5C42A6",
+        border: featured
+          ? "1.5px solid rgba(0,210,180,0.8)"
+          : "1.5px solid rgba(255,255,255,0.12)",
+        boxShadow: featured ? "0 0 10px rgba(0,210,180,0.25)" : "none",
+      }}
+    >
+      <div className="flex items-center gap-1.5">
+        <div
+          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+          style={{
+            background: featured ? "rgba(0,210,180,0.2)" : "rgba(255,255,255,0.08)",
+            color: featured ? "#00D2B4" : "rgba(255,255,255,0.6)",
+          }}
+        >
+          <Icon style={{ fontSize: 13 }} />
+        </div>
+        <span className="text-white text-[10px] font-semibold truncate">{name}</span>
+      </div>
+      <div className="flex items-center gap-1">
+        <span className="text-[10px] w-2.5 text-center" style={{ color: "#a855f7" }}>★</span>
+        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 4, background: "rgba(255,255,255,0.1)" }}>
+          <div className="h-full rounded-full" style={{ width: pct(starVal), background: "#a855f7" }} />
+        </div>
+        <span className="text-[8px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.6)" }}>{starVal}/10</span>
+      </div>
+      <div className="flex items-center gap-1">
+        <span className="text-[10px] w-2.5 text-center" style={{ color: "#22c55e" }}>●</span>
+        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 4, background: "rgba(255,255,255,0.1)" }}>
+          <div className="h-full rounded-full" style={{ width: pct(shieldVal), background: "#22c55e" }} />
+        </div>
+        <span className="text-[8px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.6)" }}>{shieldVal}/10</span>
+      </div>
+    </div>
+  );
+}
 
 function authHeader() {
   try {
@@ -41,6 +85,7 @@ export default function Home() {
   const [earnedToast, setEarnedToast] = useState(null); // dollar amount shown in the "Vous avez gagné" toast
   const [isAndroid, setIsAndroid] = useState(false);
   const [activitySource, setActivitySource] = useState("strava"); // "strava" | "hc"
+
 
   const fetchBoostMax = async (athleteId) => {
     try {
@@ -115,9 +160,6 @@ export default function Home() {
     fetchDefitAmount(id);
     fetchBoostMax(id);
   };
-
-  // List of table rows
-  const rows = ["Character", "T-Shirt", "Watch", "Shorts", "Socks", "Shoes"];
 
   // Values for each ID (1 to 4)
   const dataBySelected = {
@@ -503,69 +545,54 @@ export default function Home() {
       </div>
 
 
-      <div className="flex justify-center items-start gap-0 mb-2">
+      {/* Equipment cards + Avatar */}
+      <div className="flex items-center gap-2 mb-2 w-full max-w-sm md:max-w-[550px] mx-auto">
 
-        {/* Image + SVG dans un conteneur relatif */}
-        <div className="relative flex-shrink-0" style={{ width: 200 }}>
+        {/* Left cards: Runner, T-Shirt, Socks */}
+        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 80 }}>
+          {[
+            { key: "Character", name: "Runner",  Icon: FaRunning,     featured: true },
+            { key: "T-Shirt",   name: "T-Shirt", Icon: FaTshirt,      featured: false },
+            { key: "Socks",     name: "Socks",   Icon: FaSocks,       featured: false },
+          ].map(({ key, name, Icon, featured }) => {
+            const [col1, col2] = dataBySelected[selected]?.[key] ?? [];
+            const hasData = col1 !== undefined;
+            const val = parseInt(col2) || 0;
+            return <EquipCard key={key} name={name} Icon={Icon} hasData={hasData} starVal={val} shieldVal={val} featured={featured} grow />;
+          })}
+        </div>
+
+        {/* Avatar */}
+        <div className="relative flex-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={selected === "1" ? "/images/runner_init3.png" : selected === "4" ? "/images/runner_init1.png" : selected === "2" ? "/images/runner_init4.png" : "/images/runner_init2.png"}
             alt="Athlete"
-            width={200}
-            className="rounded-2xl"
+            className="w-full rounded-2xl"
             loading="eager"
           />
-          {/* SVG par-dessus l'image, overflow visible vers la droite */}
-          <svg
-            className="absolute inset-0 pointer-events-none"
-            width="200" height="100%"
-            overflow="visible"
-          >
-            {[
-              { x: 122, y: 32, tx: 212, ty: 86 },
-              { x: 122, y: 100, tx: 212, ty: 110 },
-              { x: 156, y: 158, tx: 212, ty: 134 },
-              { x: 122, y: 180, tx: 212, ty: 158 },
-              { x: 127, y: 252, tx: 212, ty: 182 },
-              { x: 143, y: 273, tx: 212, ty: 206 },
-            ].map(({ x, y, tx, ty }, i) => (
-              <g key={i}>
-                <line x1={x} y1={y} x2={tx} y2={ty} stroke="rgba(255,255,255,0.4)" strokeWidth="1" strokeDasharray="3,2" />
-                <circle cx={x} cy={y} r="2.5" fill="rgba(255,255,255,0.7)" />
-              </g>
-            ))}
-          </svg>
         </div>
 
-        {/* TABLE */}
-        <div className="flex flex-col justify-start" style={{ marginTop: "50px" }}>
-          <table className="border-collapse text-center text-xs text-gray-200">
-            <thead>
-              <tr className="text-white font-semibold">
-                <th className="px-2 py-1 hidden"></th>
-                <th className="px-2 py-1">Class</th>
-                <th className="px-2 py-1">Level</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((item) => {
-                const [col1 = "---", col2 = "---"] = dataBySelected[selected]?.[item] ?? ["---", "---"];
-                return (
-                  <tr key={item}>
-                    <td className="px-2 py-1 text-white hidden"></td>
-                    <td className="px-2 py-1">{col1}</td>
-                    <td className="px-2 py-1">{col2}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        {/* Right cards: Watch, Shorts, Shoes */}
+        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 80 }}>
+          {[
+            { key: "Watch",  name: "Watch",  Icon: GiWatch       },
+            { key: "Shorts", name: "Shorts", Icon: GiShorts      },
+            { key: "Shoes",  name: "Shoes",  Icon: FaShoePrints  },
+          ].map(({ key, name, Icon }) => {
+            const [col1, col2] = dataBySelected[selected]?.[key] ?? [];
+            const hasData = col1 !== undefined;
+            const val = parseInt(col2) || 0;
+            return <EquipCard key={key} name={name} Icon={Icon} hasData={hasData} starVal={val} shieldVal={val} featured={false} grow />;
+          })}
         </div>
+
 
       </div>
 
       {/* Boost maximum disponible */}
-      <div className="rounded-xl overflow-hidden shadow-lg border border-white/10 mb-4 w-full max-w-sm md:max-w-[550px] mx-auto bg-[#5C42A6] flex items-center justify-between px-8 py-2">
+      <div className="rounded-xl overflow-hidden shadow-lg border border-white/10 mb-4 w-full max-w-sm md:max-w-[550px] mx-auto flex items-center justify-between px-8 py-2" style={{ background: "#5C42A6" }}>
         <span className="text-white text-xs font-semibold uppercase tracking-wide">Max reward available</span>
         <span className="text-[#D6C48A] font-bold text-base">{boostMax !== null && !isNaN(boostMax) ? boostMax.toFixed(2) : "—"} $</span>
       </div>
