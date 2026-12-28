@@ -567,10 +567,10 @@ export default function Home() {
               <button
                 onClick={() => setStravaPopup(false)}
                 aria-label="Close recent activities"
-                className="inline-flex items-center justify-center w-7 h-7 rounded-md flex-shrink-0 transition-colors"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-md flex-shrink-0 transition-colors"
                 style={{ background: "#2D387A", border: "1px solid #465196", color: "#CCC3D8" }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: "18px", lineHeight: 1 }} aria-hidden="true">close</span>
+                <span className="material-symbols-outlined" style={{ fontSize: "24px", lineHeight: 1 }} aria-hidden="true">close</span>
               </button>
             </div>
 
