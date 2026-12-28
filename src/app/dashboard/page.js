@@ -512,7 +512,7 @@ export default function Home() {
   };
 
   return (
-    <main className="relative w-full max-w-[1600px] mx-auto px-6 md:px-16 flex flex-col justify-center min-h-[calc(100svh-144px)] md:min-h-[calc(100vh-96px)] md:justify-start md:pt-0 md:pb-0">
+    <main className="relative w-full max-w-[1600px] mx-auto px-4 md:px-16 flex flex-col gap-3 md:pt-0 md:pb-0">
 
       {/* Toast */}
       {earnedToast !== null && (
@@ -644,7 +644,7 @@ export default function Home() {
       )}
 
       {/* Runner selector + sync button */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto flex items-center justify-between gap-3 mb-3 mt-1 md:mt-10">
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto flex items-center justify-between gap-3">
         <select
           value={selected}
           onChange={handleSelect}
@@ -736,7 +736,7 @@ export default function Home() {
       </div>
 
       {/* Activity type segmented tabs */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto mb-3 grid grid-cols-4 gap-1 p-1 rounded-md"
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto grid grid-cols-4 gap-1 p-1 rounded-md"
         style={{ background: "#101742", border: "1px solid #465196" }}>
         {activityTabs.map(({ key, label, icon }) => (
           <button
@@ -755,7 +755,7 @@ export default function Home() {
       </div>
 
       {/* Equipment section */}
-      <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-center gap-3 py-4 mb-2">
+      <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-center gap-3 py-4">
         {/* Left 4 columns */}
         <ul className="col-span-4 flex flex-col justify-between gap-2 h-80">
           {leftCards.map(({ key, name, Icon }) => {
@@ -810,7 +810,7 @@ export default function Home() {
       </section>
 
       {/* Max Reward Available */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-full flex items-center justify-between px-6 py-3 mb-3"
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-full flex items-center justify-between px-6 py-3"
         style={{ background: "#2D387A", border: "1px solid #465196" }}>
         <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#E9DDFF" }}>Max Reward Available</span>
         <span className="font-bold text-base tabular-nums" style={{ color: "#29E283" }}>
@@ -819,7 +819,7 @@ export default function Home() {
       </div>
 
       {/* Total Earned banner — matching reference */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-lg mb-4"
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-lg"
         style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)" }}>
         <div className="flex items-center justify-between px-6 py-3">
           <span className="font-bold text-sm uppercase tracking-wide text-white">TOTAL EARNED</span>
