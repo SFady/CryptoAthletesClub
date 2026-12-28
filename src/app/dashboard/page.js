@@ -512,7 +512,7 @@ export default function Home() {
   };
 
   return (
-    <main className="relative w-full max-w-[1600px] mx-auto px-4 md:px-16 flex flex-col gap-3 md:pt-0 md:pb-0">
+    <main className="relative w-full max-w-[1600px] mx-auto px-4 md:px-16 flex flex-col gap-3 pt-3 md:pt-3 md:pb-0">
 
       {/* Toast */}
       {earnedToast !== null && (
