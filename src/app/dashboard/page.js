@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useEffect, useState } from "react";
 import { useDefitPrice } from "../api/useDefitPrice/useDefitPrice";
 import { FaRunning, FaWalking, FaBiking, FaSwimmer, FaTshirt, FaSocks, FaShoePrints } from "react-icons/fa";
@@ -8,44 +7,163 @@ import { GiShorts, GiWatch } from "react-icons/gi";
 import { sqrtPercent } from "@/lib/percent";
 import { isAndroidNative, hcCheckPermissions, hcReadActivities } from "../healthConnectBridge";
 
-function EquipCard({ name, Icon, hasData, starVal, shieldVal, featured, grow }) {
-  const pct = (v) => `${Math.min(100, Math.max(0, (v / 10) * 100))}%`;
+function TierStars({ tier = 2 }) {
+  const starPath = "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.87L12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z";
+  const filledColor = tier === 1 ? "#94A3B8" : tier === 3 ? "#FBBF24" : "#38BDF8";
   return (
-    <div
-      className="rounded-lg px-1.5 py-1 flex flex-col gap-0.5"
-      style={{
-        background: "#5C42A6",
-        border: featured
-          ? "1.5px solid rgba(0,210,180,0.8)"
-          : "1.5px solid rgba(255,255,255,0.12)",
-        boxShadow: featured ? "0 0 10px rgba(0,210,180,0.25)" : "none",
-      }}
+    <div className="flex items-center gap-0.5">
+      {[1, 2, 3].map((i) => (
+        <svg key={i} viewBox="0 0 24 24" className="w-2.5 h-2.5" aria-hidden="true">
+          <path d={starPath} fill={i <= tier ? filledColor : "none"} stroke={i <= tier ? "none" : "#64748B"} strokeWidth={1.5} />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
+  const pct = (v) => `${Math.min(100, Math.max(0, (v / 10) * 100))}%`;
+
+  const cardStyle = owned
+    ? {
+        background: "linear-gradient(to bottom, rgba(55,66,135,0.95), rgba(25,37,102,0.95))",
+        border: "1px solid #29E283",
+        borderBottom: "2px solid #29E283",
+        boxShadow: "0 8px 20px rgba(41,226,131,0.18), inset 0 1px 0 rgba(255,255,255,0.18)",
+      }
+    : {
+        background: "linear-gradient(to bottom, rgba(45,56,122,0.85), rgba(16,23,66,0.90))",
+        border: "1px solid #465196",
+        borderBottom: "2px solid #958DA1",
+        boxShadow: "0 6px 14px rgba(5,8,30,0.5), inset 0 1px 0 rgba(255,255,255,0.12)",
+      };
+
+  const iconContainerStyle = owned
+    ? { background: "rgba(41,226,131,0.15)", border: "1px solid rgba(41,226,131,0.4)", color: "#29E283" }
+    : { background: "rgba(55,66,135,0.80)", border: "1px solid rgba(70,81,150,0.80)", color: "#D2BBFF" };
+
+  return (
+    <li
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick?.()}
+      className="cursor-pointer flex flex-col gap-2 px-2.5 py-2 rounded-2xl backdrop-blur-md transition-transform duration-100 active:translate-y-px select-none"
+      style={cardStyle}
     >
-      <div className="flex items-center gap-1.5">
-        <div
-          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-          style={{
-            background: featured ? "rgba(0,210,180,0.2)" : "rgba(255,255,255,0.08)",
-            color: featured ? "#00D2B4" : "rgba(255,255,255,0.6)",
-          }}
-        >
+      <div className="w-full flex items-center justify-start gap-1.5">
+        <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0" style={iconContainerStyle}>
           <Icon style={{ fontSize: 13 }} />
         </div>
-        <span className="text-white text-[11px] font-semibold truncate">{name}</span>
-      </div>
-      <div className="flex items-center gap-1">
-        <span className="text-[11px] w-3 text-center" style={{ color: "#a855f7" }}>★</span>
-        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 5, background: "rgba(255,255,255,0.15)" }}>
-          <div className="h-full rounded-full" style={{ width: pct(starVal), background: "#a855f7" }} />
+        <div className="flex flex-col min-w-0">
+          <span className="text-[11px] font-semibold tracking-wide leading-tight truncate" style={{ color: "#E9DDFF" }}>{name}</span>
+          <TierStars tier={tier} />
         </div>
-        <span className="text-[9px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.7)" }}>{starVal}/10</span>
       </div>
-      <div className="flex items-center gap-1">
-        <span className="text-[11px] w-3 text-center" style={{ color: "#22c55e" }}>●</span>
-        <div className="flex-1 rounded-full overflow-hidden" style={{ height: 5, background: "rgba(255,255,255,0.15)" }}>
-          <div className="h-full rounded-full" style={{ width: pct(shieldVal), background: "#22c55e" }} />
+      <div className="flex items-center gap-1.5 w-full">
+        <svg viewBox="0 0 24 24" className="w-3 h-3 flex-shrink-0" fill="#D2BBFF" aria-hidden="true">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.87L12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z" />
+        </svg>
+        <div className="relative flex-1 h-3.5 rounded-full overflow-hidden flex items-center justify-center"
+          style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
+          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(level), background: "linear-gradient(to right, #4F46E5, #BF037A)" }} />
+          <span className="relative z-10 text-[10px] font-semibold tabular-nums" style={{ color: "#E9DDFF", lineHeight: 1 }}>{level}/10</span>
         </div>
-        <span className="text-[9px] w-6 text-right tabular-nums" style={{ color: "rgba(255,255,255,0.7)" }}>{shieldVal}/10</span>
+      </div>
+      <div className="flex items-center gap-1.5 w-full">
+        <svg viewBox="0 0 24 24" className="w-3 h-3 flex-shrink-0" fill="#29E283" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        <div className="relative flex-1 h-3.5 rounded-full overflow-hidden flex items-center justify-center"
+          style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
+          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "#065F46" }} />
+          <span className="relative z-10 text-[10px] font-semibold tabular-nums" style={{ color: "#E9DDFF", lineHeight: 1 }}>{condition}/10</span>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function GearModal({ card, onClose }) {
+  if (!card) return null;
+  const { name, owned, level, condition } = card;
+  const pct = (v) => `${Math.min(100, Math.max(0, (v / 10) * 100))}%`;
+
+  return (
+    <div
+      className="fixed inset-0 z-[55] flex items-center justify-center p-4"
+      style={{ background: "rgba(16,23,66,0.80)", backdropFilter: "blur(4px)" }}
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-sm rounded-lg p-6 flex flex-col gap-4"
+        style={{ background: "#232E6E", border: "1px solid #465196", boxShadow: "0 20px 40px rgba(0,0,0,0.5)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold" style={{ color: "#E9DDFF" }}>{name}</h2>
+            <span className="px-2 py-0.5 rounded-full text-xs font-semibold"
+              style={owned ? { background: "#065F46", color: "#E9DDFF" } : { background: "#374287", color: "#CCC3D8" }}>
+              {owned ? "Equipped" : "Available"}
+            </span>
+          </div>
+          <button onClick={onClose} aria-label="Close modal"
+            className="w-8 h-8 rounded-full flex items-center justify-center"
+            style={{ background: "#2D387A", border: "1px solid #465196", color: "#CCC3D8" }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-2 rounded-md p-3" style={{ background: "#192566", border: "1px solid #465196" }}>
+          <div className="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="#D2BBFF"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.87L12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+            <span className="text-xs w-12" style={{ color: "#CCC3D8" }}>Level</span>
+            <div className="relative flex-1 h-4 rounded-full overflow-hidden flex items-center justify-center" style={{ background: "#374287" }}>
+              <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(level), background: "linear-gradient(to right, #4F46E5, #BF037A)" }} />
+              <span className="relative z-10 text-xs font-semibold tabular-nums" style={{ color: "#E9DDFF" }}>{level}/10</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="#29E283"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span className="text-xs w-12" style={{ color: "#CCC3D8" }}>State</span>
+            <div className="relative flex-1 h-4 rounded-full overflow-hidden flex items-center justify-center" style={{ background: "#374287" }}>
+              <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "#065F46" }} />
+              <span className="relative z-10 text-xs font-semibold tabular-nums" style={{ color: "#E9DDFF" }}>{condition}/10</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <button className="w-full py-2.5 px-4 rounded-full flex items-center justify-between font-semibold text-sm text-white hover:opacity-90 transition-opacity"
+            style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)" }}>
+            <span className="flex items-center gap-2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                <circle cx="12" cy="12" r="10"/><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v8M8 12l4-4 4 4"/>
+              </svg>
+              Upgrade
+            </span>
+            <span>-- $</span>
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button className="py-2.5 px-3 rounded-full flex items-center justify-center gap-1.5 font-semibold text-sm text-white hover:opacity-90 transition-opacity"
+              style={{ background: "#BF037A" }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0"/>
+              </svg>
+              Buy
+            </button>
+            <button className="py-2.5 px-3 rounded-full flex items-center justify-center gap-1.5 font-semibold text-sm hover:opacity-80 transition-opacity"
+              style={{ background: "#2D387A", border: "1px solid #465196", color: "#CCC3D8" }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zM3 12h1m16 0h1M12 3v1m0 16v1"/>
+              </svg>
+              Sell
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -59,7 +177,6 @@ function authHeader() {
 }
 
 export default function Home() {
-
   const [defitAmount, setDefitAmount] = useState(0);
   const [dollarAmount, setDollarAmount] = useState(0);
   const [user_liquidity, setUserLiquidity] = useState(0);
@@ -67,6 +184,8 @@ export default function Home() {
   const USER_ID_MAP = { usopp: "1", dteach: "2", nicor: "3", jinbe: "4" };
 
   const [selected, setSelected] = useState("1");
+  const [activityType, setActivityType] = useState("Run");
+  const [gearModal, setGearModal] = useState(null);
 
   const { price: defitPrice } = useDefitPrice();
 
@@ -77,15 +196,14 @@ export default function Home() {
   const [stravaActivities, setStravaActivities] = useState(null);
   const [stravaPopup, setStravaPopup] = useState(false);
   const [dbDates, setDbDates] = useState(new Set());
-  const [dbDays,  setDbDays]  = useState(new Set());
+  const [dbDays, setDbDays] = useState(new Set());
   const [stravaUserId, setStravaUserId] = useState(null);
   const [stravaUsername, setStravaUsername] = useState(null);
   const [maxDefits, setMaxDefits] = useState(null);
-  const [quickEntryStatus, setQuickEntryStatus] = useState({}); // { [activityId]: 'loading' | 'done' | 'error' }
-  const [earnedToast, setEarnedToast] = useState(null); // dollar amount shown in the "Vous avez gagné" toast
+  const [quickEntryStatus, setQuickEntryStatus] = useState({});
+  const [earnedToast, setEarnedToast] = useState(null);
   const [isAndroid, setIsAndroid] = useState(false);
-  const [activitySource, setActivitySource] = useState("strava"); // "strava" | "hc"
-
+  const [activitySource, setActivitySource] = useState("strava");
 
   const fetchBoostMax = async (athleteId) => {
     try {
@@ -120,7 +238,6 @@ export default function Home() {
     }
   };
 
-
   useEffect(() => {
     let finalId = localStorage.getItem("selectedAthlete");
     if (!finalId) {
@@ -152,7 +269,6 @@ export default function Home() {
     } catch { /* ignore */ }
   }, []);
 
-
   const handleSelect = (e) => {
     const id = e.target.value;
     setSelected(id);
@@ -161,7 +277,6 @@ export default function Home() {
     fetchBoostMax(id);
   };
 
-  // Values for each ID (1 to 4)
   const dataBySelected = {
     "1": {
       "T-Shirt": ["A", "0"],
@@ -197,7 +312,6 @@ export default function Home() {
     },
   };
 
-
   const activityIcon = {
     Run: (
       <span className="inline-flex items-center gap-0.5">
@@ -210,26 +324,25 @@ export default function Home() {
       </span>
     ),
     Walk: <FaWalking className="text-white/80 text-lg" />,
-    Ride: <FaBiking  className="text-white/80 text-lg" />,
+    Ride: <FaBiking className="text-white/80 text-lg" />,
     Swim: <FaSwimmer className="text-white/80 text-lg" />,
   };
 
-  // Même barème que /sfy1024 (score borné [0,100] par activité)
   const activityTypeId = { Run: "1", Walk: "2", Ride: "3", Swim: "4" };
-  const activityCoeff  = { "1": 1, "2": 1,   "3": 1 / 3, "4": 5  };
-  const activityKmCap  = { "1": 100, "2": 100, "3": 300, "4": 20 };
+  const activityCoeff = { "1": 1, "2": 1, "3": 1 / 3, "4": 5 };
+  const activityKmCap = { "1": 100, "2": 100, "3": 300, "4": 20 };
 
   const handleQuickEntry = async (a) => {
     const id = a.id;
     setQuickEntryStatus(prev => ({ ...prev, [id]: "loading" }));
     try {
-      const type  = activityTypeId[a.sport_type] ?? "1";
-      const km    = a.distance / 1000;
+      const type = activityTypeId[a.sport_type] ?? "1";
+      const km = a.distance / 1000;
       const coeff = activityCoeff[type] ?? 1;
       const kmCap = activityKmCap[type] ?? 100;
-      const x     = Math.min(km, kmCap) * coeff;
+      const x = Math.min(km, kmCap) * coeff;
       const score = 100 * Math.pow(x / 100, 0.179);
-      const defitAmount = maxDefits ? (score / 100) * maxDefits : 0;
+      const defitAmountVal = maxDefits ? (score / 100) * maxDefits : 0;
       const participationPercentage = stravaUsername === "usopp" ? 100 : 50;
 
       const d = new Date(a.start_date ?? a.start_date_local);
@@ -245,7 +358,7 @@ export default function Home() {
       fd.set("user_id", stravaUserId);
       fd.set("date_claimed", dateClaimed);
       fd.set("time_claimed", timeClaimed);
-      fd.set("defit_amount", defitAmount.toFixed(2));
+      fd.set("defit_amount", defitAmountVal.toFixed(2));
       fd.set("activity_type", type);
       fd.set("participation_percentage", String(participationPercentage));
       fd.set("kilometers", km.toFixed(2));
@@ -269,15 +382,12 @@ export default function Home() {
       setDbDates(prev => new Set(prev).add(`${dateClaimed}_${timeKey}_${a.sport_type}_${km10}`));
       setDbDays(prev => new Set(prev).add(dateClaimed));
 
-      // Même opération que le transfert USDC de /position, mais ciblée précisément sur
-      // l'activité qu'on vient d'insérer (son id, retourné directement par insert-data) —
-      // pas une activité "la plus récente par date" qui pourrait être une autre ligne.
       const transferRes = await fetch("/api/transfer-boost", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeader() },
         body: JSON.stringify({
-          userId:      stravaUserId,
-          activityId:  data.activityId,
+          userId: stravaUserId,
+          activityId: data.activityId,
           boostAmount: data.fees,
           bonusAmount: data.bonus,
           benefAmount: data.benef,
@@ -338,8 +448,6 @@ export default function Home() {
       setMaxDefits(Number(dbData.result?.[0]?.max_defits ?? 0));
       setStravaUserId(userId);
       setStravaUsername(user);
-      // Normalize HC activities to Strava-compatible format
-      // start_date stays UTC (for key matching); start_date_local is local wall-clock (no Z) for display
       const normalized = (hcData.activities ?? []).map(a => {
         const utc = new Date(a.startTime);
         const localISO = new Date(utc.getTime() - utc.getTimezoneOffset() * 60000)
@@ -361,10 +469,44 @@ export default function Home() {
     }
   };
 
+  const avatarSrc = selected === "1"
+    ? "/images/runner_init3.png"
+    : selected === "4"
+    ? "/images/runner_init1.png"
+    : selected === "2"
+    ? "/images/runner_init4.png"
+    : "/images/runner_init2.png";
+
+  const activityTabs = [
+    { key: "Run",   label: "Run",   Icon: FaRunning },
+    { key: "Walk",  label: "Walk",  Icon: FaWalking },
+    { key: "Cycle", label: "Cycle", Icon: FaBiking  },
+    { key: "Swim",  label: "Swim",  Icon: FaSwimmer },
+  ];
+
+  const leftCards = [
+    { key: "Character", name: "Runner",  Icon: FaRunning },
+    { key: "T-Shirt",   name: "T-Shirt", Icon: FaTshirt  },
+    { key: "Socks",     name: "Socks",   Icon: FaSocks   },
+  ];
+
+  const rightCards = [
+    { key: "Watch",  name: "Watch",  Icon: GiWatch      },
+    { key: "Shorts", name: "Shorts", Icon: GiShorts     },
+    { key: "Shoes",  name: "Shoes",  Icon: FaShoePrints },
+  ];
+
+  const getCardProps = (key) => {
+    const [col1, col2] = dataBySelected[selected]?.[key] ?? [];
+    const owned = col1 !== undefined;
+    const level = parseInt(col2) || 0;
+    return { owned, level, condition: level };
+  };
+
   return (
     <main className="relative w-full max-w-[1600px] mx-auto px-6 md:px-16 flex flex-col justify-center min-h-[calc(100svh-144px)] md:min-h-[calc(100vh-96px)] md:justify-start md:pt-0 md:pb-0">
 
-      {/* Toast "Vous avez gagné X $" */}
+      {/* Toast */}
       {earnedToast !== null && (
         <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[60] px-8 py-6 rounded-2xl shadow-2xl border border-[#D6C48A]/40 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-xl flex flex-col items-center text-center">
           <span>You earned :</span>
@@ -372,7 +514,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* Popup activités Strava */}
+      {/* Strava / HC popup */}
       {stravaPopup && stravaActivities && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setStravaPopup(false)}>
           <div className="bg-[#2a1a6e] border border-white/20 rounded-2xl shadow-2xl p-5 w-full max-w-sm" onClick={e => e.stopPropagation()}>
@@ -396,14 +538,13 @@ export default function Home() {
             ) : (
               <ul className="flex flex-col gap-2 overflow-y-auto max-h-[55vh]">
                 {stravaActivities.filter(a => a.sport_type in activityTypeId).sort((a, b) => new Date(b.start_date) - new Date(a.start_date)).map(a => {
-                  const sd = new Date(a.start_date_local);
                   const sdKey = new Date(a.start_date ?? a.start_date_local);
                   const dateKey = `${sdKey.getUTCFullYear()}-${String(sdKey.getUTCMonth() + 1).padStart(2, "0")}-${String(sdKey.getUTCDate()).padStart(2, "0")}`;
                   const timeKey = `${String(sdKey.getUTCHours()).padStart(2, "0")}${String(sdKey.getUTCMinutes()).padStart(2, "0")}00`;
                   const km = Math.round((a.distance / 1000) * 10);
                   const alreadyIn = dbDates.has(`${dateKey}_${timeKey}_${a.sport_type}_${km}`)
                                  || dbDates.has(`${dateKey}_${a.sport_type}_${km}`);
-                  const dayUsed   = !alreadyIn && dbDays.has(dateKey);
+                  const dayUsed = !alreadyIn && dbDays.has(dateKey);
                   return (
                     <li key={a.id} className={`flex items-center justify-between rounded-xl px-3 py-2.5 ${dayUsed ? "bg-white/[0.02] opacity-40" : "bg-white/5"}`}>
                       <div className="flex items-center gap-2 min-w-0">
@@ -413,8 +554,6 @@ export default function Home() {
                             {(() => {
                               const d = new Date(a.start_date_local);
                               const pad = (n) => String(n).padStart(2, "0");
-                              // start_date_local is Strava's local wall-clock time labeled as UTC (Z) —
-                              // use UTC getters so we display it as-is, not shifted by the viewer's own timezone.
                               const dateStr = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
                               const timeStr = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
                               return `${dateStr} ${timeStr}`;
@@ -428,7 +567,6 @@ export default function Home() {
                           type="button"
                           disabled={alreadyIn || dayUsed || quickEntryStatus[a.id] === "loading" || quickEntryStatus[a.id] === "done"}
                           onClick={() => handleQuickEntry(a)}
-                          title="Save this activity"
                           className={`flex items-center justify-center transition-colors border rounded-lg p-2.5
                             ${(quickEntryStatus[a.id] === "done" || alreadyIn)
                               ? "text-emerald-400 border-emerald-400/40 cursor-default"
@@ -463,19 +601,36 @@ export default function Home() {
         </div>
       )}
 
-      {/* Sélecteur d’athlète centré au-dessus de l’image */}
-      <div className="relative w-full max-w-sm md:max-w-[550px] mx-auto flex justify-center items-end gap-3 mb-2 mt-1 md:mt-10">
+      {/* Runner selector + sync button */}
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto flex items-center justify-between gap-3 mb-3 mt-1 md:mt-10">
+        <select
+          value={selected}
+          onChange={handleSelect}
+          className="px-3 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2"
+          style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
+        >
+          <option value="1" style={{ background: "#232E6E" }}>Usopp</option>
+          <option value="3" style={{ background: "#232E6E" }}>Nico Robin</option>
+          <option value="2" style={{ background: "#232E6E" }}>DTeach</option>
+          <option value="4" style={{ background: "#232E6E" }}>Jinbe</option>
+        </select>
+
         {isAndroid ? (
           <button
             onClick={handleHCButton}
             title="Fetch Health Connect activities"
-            className="absolute left-2 inset-y-0 my-auto h-fit flex items-center gap-0.5 transition-all rounded-lg border p-1 text-emerald-400 border-white/20 hover:border-emerald-400/60 bg-white/5 hover:bg-white/10 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md transition-colors"
+            style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+            <svg viewBox="0 0 24 24" fill="#34d399" className="w-5 h-5 flex-shrink-0">
               <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/>
             </svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} className="w-6 h-6 -ml-2 translate-x-0.5 text-white/60">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5 12l7-7 7 7" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4 flex-shrink-0" style={{ color: "#CCC3D8" }}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0" style={{ color: "#D2BBFF" }}>
+              <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
+              <line x1="10" y1="5" x2="14" y2="5"/>
             </svg>
           </button>
         ) : (
@@ -517,156 +672,167 @@ export default function Home() {
               } catch { /* ignore */ }
             }}
             title="Fetch Strava activities"
-            className={`absolute left-2 inset-y-0 my-auto h-fit flex items-center gap-0.5 transition-all rounded-lg border p-1
-              ${stravaConnected
-                ? "text-[#FC4C02] border-white/20 hover:border-[#FC4C02]/60 bg-white/5 hover:bg-white/10 cursor-pointer"
-                : "text-[#FC4C02]/30 border-white/10 bg-white/5 cursor-not-allowed"}`}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md transition-colors"
+            style={{
+              background: "#2D387A",
+              border: "1px solid #465196",
+              color: stravaConnected ? "#E9DDFF" : "#CCC3D8",
+              opacity: stravaConnected ? 1 : 0.5,
+              cursor: stravaConnected ? "pointer" : "not-allowed",
+            }}
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+            <svg viewBox="0 0 24 24" fill="#FC4C02" className="w-5 h-5 flex-shrink-0">
               <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.599h4.172L10.463 0l-7 13.828h4.169" />
             </svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} className="w-6 h-6 -ml-2 text-white/60">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5 12l7-7 7 7" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4 flex-shrink-0" style={{ color: "#CCC3D8" }}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0" style={{ color: "#D2BBFF" }}>
+              <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
+              <line x1="10" y1="5" x2="14" y2="5"/>
             </svg>
           </button>
         )}
-        <select
-          value={selected}
-          onChange={handleSelect}
-          className="bg-white/10 text-white px-3 py-2 rounded-lg border border-white/20
-               focus:outline-none focus:ring-2 focus:ring-white/30
-               md:px-4 md:py-2 md:text-base"
-        >
-          <option value="1" className="bg-[#3b2d8a] text-white">Usopp</option>
-          <option value="3" className="bg-[#3b2d8a] text-white">Nico Robin</option>
-          <option value="2" className="bg-[#3b2d8a] text-white">DTeach</option>
-          <option value="4" className="bg-[#3b2d8a] text-white">Jinbe</option>
-        </select>
       </div>
 
+      {/* Activity type segmented tabs */}
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto mb-3 grid grid-cols-4 gap-1 p-1 rounded-md"
+        style={{ background: "#101742", border: "1px solid #465196" }}>
+        {activityTabs.map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setActivityType(key)}
+            className="inline-flex items-center justify-center gap-1 py-2 px-1 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors"
+            style={activityType === key
+              ? { background: "#2D387A", color: "#E9DDFF" }
+              : { color: "#CCC3D8" }}
+          >
+            <Icon style={{ fontSize: 15 }} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
 
-      {/* Equipment cards + Avatar */}
-      <div className="flex items-center gap-2 mb-2 w-full max-w-sm md:max-w-[550px] mx-auto">
-
-        {/* Left cards: Runner, T-Shirt, Socks */}
-        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 92 }}>
-          {[
-            { key: "Character", name: "Runner",  Icon: FaRunning,     featured: true },
-            { key: "T-Shirt",   name: "T-Shirt", Icon: FaTshirt,      featured: false },
-            { key: "Socks",     name: "Socks",   Icon: FaSocks,       featured: false },
-          ].map(({ key, name, Icon, featured }) => {
-            const [col1, col2] = dataBySelected[selected]?.[key] ?? [];
-            const hasData = col1 !== undefined;
-            const val = parseInt(col2) || 0;
-            return <EquipCard key={key} name={name} Icon={Icon} hasData={hasData} starVal={val} shieldVal={val} featured={featured} grow />;
+      {/* Equipment section */}
+      <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-center gap-3 py-4 mb-2">
+        {/* Left 4 columns */}
+        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80 -translate-y-2">
+          {leftCards.map(({ key, name, Icon }) => {
+            const { owned, level, condition } = getCardProps(key);
+            return (
+              <EquipCard
+                key={key}
+                name={name}
+                Icon={Icon}
+                owned={owned}
+                level={level}
+                condition={condition}
+                tier={2}
+                onClick={() => setGearModal({ name, owned, level, condition })}
+              />
+            );
           })}
+        </ul>
+
+        {/* Center 4 columns — avatar */}
+        <div className="col-span-4 flex items-center justify-center h-80">
+          <div className="relative flex items-center justify-center w-full h-full">
+            <div className="absolute w-36 h-64 rounded-full opacity-20 blur-3xl pointer-events-none" style={{ background: "#4F46E5" }} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/avatar-ref.png"
+              alt="Athlete"
+              className="relative z-10 h-72 w-auto object-contain"
+              loading="eager"
+            />
+          </div>
         </div>
 
-        {/* Avatar */}
-        <div className="relative flex-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={selected === "1" ? "/images/runner_init3.png" : selected === "4" ? "/images/runner_init1.png" : selected === "2" ? "/images/runner_init4.png" : "/images/runner_init2.png"}
-            alt="Athlete"
-            className="w-full rounded-2xl"
-            loading="eager"
-          />
-        </div>
-
-        {/* Right cards: Watch, Shorts, Shoes */}
-        <div className="flex flex-col gap-1.5 flex-shrink-0" style={{ width: 92 }}>
-          {[
-            { key: "Watch",  name: "Watch",  Icon: GiWatch       },
-            { key: "Shorts", name: "Shorts", Icon: GiShorts      },
-            { key: "Shoes",  name: "Shoes",  Icon: FaShoePrints  },
-          ].map(({ key, name, Icon }) => {
-            const [col1, col2] = dataBySelected[selected]?.[key] ?? [];
-            const hasData = col1 !== undefined;
-            const val = parseInt(col2) || 0;
-            return <EquipCard key={key} name={name} Icon={Icon} hasData={hasData} starVal={val} shieldVal={val} featured={false} grow />;
+        {/* Right 4 columns */}
+        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80 translate-y-3">
+          {rightCards.map(({ key, name, Icon }) => {
+            const { owned, level, condition } = getCardProps(key);
+            return (
+              <EquipCard
+                key={key}
+                name={name}
+                Icon={Icon}
+                owned={owned}
+                level={level}
+                condition={condition}
+                tier={2}
+                onClick={() => setGearModal({ name, owned, level, condition })}
+              />
+            );
           })}
-        </div>
+        </ul>
+      </section>
 
-
+      {/* Max Reward Available */}
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-full flex items-center justify-between px-6 py-3 mb-3"
+        style={{ background: "#2D387A", border: "1px solid #465196" }}>
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#E9DDFF" }}>Max Reward Available</span>
+        <span className="font-bold text-base tabular-nums" style={{ color: "#29E283" }}>
+          {boostMax !== null && !isNaN(boostMax) ? boostMax.toFixed(2) : "—"} $
+        </span>
       </div>
 
-      {/* Boost maximum disponible */}
-      <div className="rounded-xl overflow-hidden shadow-lg border border-white/10 mb-4 w-full max-w-sm md:max-w-[550px] mx-auto flex items-center justify-between px-8 py-2" style={{ background: "#5C42A6" }}>
-        <span className="text-white text-xs font-semibold uppercase tracking-wide">Max reward available</span>
-        <span className="text-[#D6C48A] font-bold text-base">{boostMax !== null && !isNaN(boostMax) ? boostMax.toFixed(2) : "—"} $</span>
-      </div>
-
-      {/* Tableau des stats */}
-      <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-lg p-4 mb-4 w-full max-w-sm md:max-w-[550px] mx-auto">
-        <table className="w-full text-base">
+      {/* Stats table */}
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-lg overflow-hidden mb-4"
+        style={{ background: "#192566", border: "1px solid #465196" }}>
+        <table className="w-full text-sm">
           <tbody>
-            {showDefits && <tr className="border-b border-white/20">
-              <td className="py-2 px-2">
-                <span className="inline-flex items-center">
-                  DEFIT
-                  <span
-                    onClick={() => setOpen(!open)}
-                    className="ml-1 relative inline-flex items-center justify-center 
-                 w-4 h-4 text-xs border border-white/50 rounded-full 
-                 cursor-pointer align-middle"
-                  >
-                    ?
-
-                    {open && (
-                      <span
-                        className="absolute bottom-full mb-2 
-                          left-0 sm:left-1/2 sm:-translate-x-1/2
-                          w-[230px] sm:w-[300px] lg:w-[350px]
-                          px-3 py-2 
-                          bg-black text-white text-xs rounded 
-                          whitespace-pre-line text-left sm:text-center
-                          shadow-lg z-10"
-                      >
-                        Defits currently locked and not withdrawable.
-                        {`\n`}Not counted in the total.
-                      </span>
-                    )}
+            {showDefits && (
+              <tr style={{ borderBottom: "1px solid #465196" }}>
+                <td className="py-2.5 px-4" style={{ color: "#CCC3D8" }}>
+                  <span className="inline-flex items-center gap-1">
+                    DEFIT
+                    <span
+                      onClick={() => setOpen(!open)}
+                      className="relative inline-flex items-center justify-center w-4 h-4 text-xs rounded-full cursor-pointer"
+                      style={{ border: "1px solid #465196", color: "#CCC3D8" }}
+                    >
+                      ?
+                      {open && (
+                        <span className="absolute bottom-full mb-2 left-0 sm:left-1/2 sm:-translate-x-1/2 w-[230px] sm:w-[300px] px-3 py-2 rounded text-xs text-left whitespace-pre-line shadow-lg z-10"
+                          style={{ background: "#101742", color: "#E9DDFF", border: "1px solid #465196" }}>
+                          Defits currently locked and not withdrawable.{`\n`}Not counted in the total.
+                        </span>
+                      )}
+                    </span>
                   </span>
-                </span>
-              </td>
-              <td className="py-2 px-2 text-right font-semibold text-gray-400">
-                {Number(defitAmount * defitPrice)?.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }) + " $" ?? "..."}
-              </td>
-            </tr>}
-            <tr className="border-b border-white/20">
-              <td className="py-2 px-2">Items</td>
-              <td className="py-2 px-2 text-right font-semibold">
-                {Number(user_liquidity)?.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).replace(",", " ") + " $" ?? "..."}
+                </td>
+                <td className="py-2.5 px-4 text-right font-semibold tabular-nums" style={{ color: "#CCC3D8" }}>
+                  {Number(defitAmount * defitPrice)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $" ?? "..."}
+                </td>
+              </tr>
+            )}
+            <tr style={{ borderBottom: "1px solid #465196" }}>
+              <td className="py-2.5 px-4" style={{ color: "#CCC3D8" }}>Items</td>
+              <td className="py-2.5 px-4 text-right font-semibold tabular-nums" style={{ color: "#E9DDFF" }}>
+                {Number(user_liquidity)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
               </td>
             </tr>
-            <tr className="border-b border-white/20">
-              <td className="py-2 px-2">Earned</td>
-              <td className="py-2 px-2 text-right font-semibold">
-                {Number(dollarAmount)?.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).replace(",", " ") + " $" ?? "..."}
-              </td>
-            </tr>
-            <tr className="border-t-4 border-transparent text-white bg-gradient-to-r from-purple-500 via-pink-500 to-rose-400">
-              <td className="py-2 px-2 font-bold">TOTAL</td>
-              <td className="py-2 px-2 text-right font-semibold">
-                {Number(dollarAmount + user_liquidity)?.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).replace(",", " ") + " $" ?? "..."}
+            <tr style={{ borderBottom: "1px solid #465196" }}>
+              <td className="py-2.5 px-4" style={{ color: "#CCC3D8" }}>Earned</td>
+              <td className="py-2.5 px-4 text-right font-semibold tabular-nums" style={{ color: "#E9DDFF" }}>
+                {Number(dollarAmount)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
               </td>
             </tr>
           </tbody>
         </table>
+        {/* Total row */}
+        <div className="flex items-center justify-between px-6 py-3" style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)" }}>
+          <span className="font-bold text-sm uppercase tracking-wide text-white">TOTAL</span>
+          <span className="font-bold text-base tabular-nums text-white">
+            {Number(dollarAmount + user_liquidity)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
+          </span>
+        </div>
       </div>
+
+      {/* Gear modal */}
+      {gearModal && <GearModal card={gearModal} onClose={() => setGearModal(null)} />}
     </main>
   );
 }

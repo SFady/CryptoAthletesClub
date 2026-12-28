@@ -149,49 +149,62 @@ function AppShell({ children }) {
     }
   }, [pathname]);
 
+  const PAGE_TITLES = {
+    "/dashboard": "Dashboard",
+    "/activities": "Activities",
+    "/statistics": "Statistics",
+    "/shop": "Shop",
+    "/profil": "Profile",
+  };
+
   return (
         <div className="relative flex flex-col h-[100dvh] md:min-h-screen text-white">
 
-          {/* IMAGE DE FOND FIXE */}
-          <div
-            className="fixed inset-0 bg-center bg-cover z-0"
-            style={{ backgroundImage: "url('/images/banner.webp')" }}
-          ></div>
+          {/* FOND — dégradé navy pur correspondant au fichier de référence */}
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1]" style={{ background: "linear-gradient(to bottom, #192566 0%, #141E52 50%, #101742 100%)" }} />
 
-          {/* OVERLAYS — full viewport, toutes les pages */}
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] bg-[#2d1b69]" />
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2] bg-cover bg-center bg-no-repeat opacity-35" style={{ backgroundImage: "url('/images/banner.webp')" }} />
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[3] bg-[#2d1b69]/45" />
-          <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 z-[4] top-[22%] bottom-[8%] mx-auto w-[min(92vw,58rem)] rounded-[50%]" style={{ background: "linear-gradient(180deg, rgba(45,27,105,0.98) 0%, rgba(57,24,137,0.96) 30%, rgba(72,29,166,0.9) 58%, rgba(45,27,105,0.5) 88%, rgba(45,27,105,0.08) 100%)", filter: "blur(18px)" }} />
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[5]" style={{ background: "radial-gradient(ellipse 68% 58% at 50% 52%, rgba(45,27,105,0.76) 0%, rgba(72,29,166,0.62) 42%, rgba(45,27,105,0.2) 72%, rgba(45,27,105,0) 88%)" }} />
-
-          {/* Burger mobile — icône seule en haut, hors bandeau */}
-          {authed && (
-            <button
-              onClick={() => setShowBurger(v => !v)}
-              className="md:hidden fixed left-4 top-[max(1rem,env(safe-area-inset-top,0px))] z-30 text-white/90 hover:text-white transition-colors bg-black/30 backdrop-blur-md rounded-full p-2"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-          )}
-
-          {/* Logo mobile — icône seule en haut à droite, hors bandeau */}
-          <Link
-            href="/"
-            className="md:hidden fixed right-4 top-[max(1rem,env(safe-area-inset-top,0px))] z-30"
+          {/* Bandeau d'en-tête mobile — fixé en haut, correspond au fichier de référence */}
+          <header
+            className="md:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between"
+            style={{
+              background: "rgba(25,37,102,0.85)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              paddingTop: "max(1.5rem, env(safe-area-inset-top, 1.5rem))",
+              paddingBottom: "0.75rem",
+              paddingLeft: "1rem",
+              paddingRight: "1rem",
+            }}
           >
-            <img
-              src="/images/move4x-logo-futuriste.png"
-              alt="Move4X"
-              className="h-9 w-auto object-contain opacity-95"
-              style={{ filter: "drop-shadow(1px 1px 4px rgba(0,0,0,0.8))" }}
-            />
-          </Link>
+            <div className="flex items-center gap-3">
+              {authed && (
+                <button
+                  onClick={() => setShowBurger(v => !v)}
+                  aria-label="Open menu"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full text-white hover:opacity-80 transition-opacity"
+                  style={{ background: "#2D387A", border: "1px solid #465196" }}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </button>
+              )}
+              <h1 className="font-bold text-[22px] leading-none" style={{ color: "#E9DDFF" }}>
+                {PAGE_TITLES[pathname] || "Move4X"}
+              </h1>
+            </div>
+            <Link href="/" className="flex items-center select-none">
+              <img
+                src="/images/move4x-logo-ref.png"
+                alt="Move4X"
+                className="h-4 w-auto object-contain"
+                style={{ filter: "drop-shadow(0 2px 3px rgba(5,8,30,0.9)) drop-shadow(0 4px 10px rgba(0,0,0,0.55))" }}
+              />
+            </Link>
+          </header>
 
           {/* HEADER FIXE */}
-          <header className="hidden md:block fixed top-0 left-0 w-full md:bg-[#390494]/90 py-0.5 px-4 shadow-md z-30 backdrop-blur-md">
+          <header className="hidden md:block fixed top-0 left-0 w-full py-0.5 px-4 shadow-md z-30 backdrop-blur-md" style={{ background: "rgba(16,23,66,0.92)" }}>
             <div className="flex w-full max-w-[1600px] px-6 md:px-12 mx-auto items-center justify-between">
               {/* Burger mobile — gauche */}
               {authed && (
@@ -281,34 +294,67 @@ function AppShell({ children }) {
           <LoginGate />
 
           {/* FOOTER MOBILE */}
-          <footer className="fixed bottom-0 left-0 w-full bg-[#2d1b69] text-xs z-30 block md:hidden border-t border-white/20 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]">
-            <nav className="flex justify-around items-center h-14">
-              {authed && [
-                { href: "/dashboard", label: "Dashboard", icon: (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3 9.75L12 3l9 6.75V21a1 1 0 01-1 1H5a1 1 0 01-1-1V9.75z"/><path strokeLinecap="round" strokeLinejoin="round" d="M9 22V12h6v10"/></svg>
-                )},
-                { href: "/activities", label: "Activities", icon: (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3 12h3l3-8 4 16 3-8h5"/></svg>
-                )},
-                { href: "/statistics", label: "Stats", icon: (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M4 20V14m4 6V10m4 10V4m4 16v-6m4 6v-9"/></svg>
-                )},
-                { href: "/shop", label: "Shop", icon: (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>
-                )},
-              ].map(({ href, label, icon, isNew }) => (
-                <Link key={href} href={href} className={`flex flex-col items-center justify-center gap-1 h-full px-2 transition-colors ${pathname === href ? "text-white" : "text-gray-400 hover:text-gray-200"}`}>
-                  <span className="relative">
-                    {icon}
-                    {isNew && <NewBadge className="absolute -top-2 -right-6" />}
-                  </span>
-                  <span>{label}</span>
-                </Link>
-              ))}
-              <button onClick={authed ? logout : openLogin} className="flex flex-col items-center justify-center gap-1 h-full px-2 text-gray-400 hover:text-white transition-colors">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
-                <span>{authed ? "Logout" : "Login"}</span>
-              </button>
+          <footer
+            className="fixed bottom-0 left-0 w-full z-30 block md:hidden"
+            style={{
+              background: "rgba(16,23,66,0.95)",
+              backdropFilter: "blur(12px)",
+              borderTop: "1px solid rgba(70,81,150,0.6)",
+              boxShadow: "0 -8px 24px rgba(8,12,40,0.45)",
+              paddingBottom: "max(0.5rem, env(safe-area-inset-bottom, 0px))",
+            }}
+          >
+            <nav className="px-2 pt-2 pb-0.5">
+              <ul className="grid grid-cols-5 gap-1 items-stretch">
+                {authed && [
+                  { href: "/dashboard", label: "Dashboard", icon: (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M3 9.75L12 3l9 6.75V21a1 1 0 01-1 1H5a1 1 0 01-1-1V9.75z"/><path fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" d="M9 22V12h6v10"/></svg>
+                  )},
+                  { href: "/activities", label: "Activities", icon: (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3 12h3l3-8 4 16 3-8h5"/></svg>
+                  )},
+                  { href: "/statistics", label: "Stats", icon: (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+                  )},
+                  { href: "/shop", label: "Shop", icon: (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path fill="none" stroke="white" strokeWidth={1.5} strokeLinecap="round" d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>
+                  )},
+                ].map(({ href, label, icon, isNew }) => {
+                  const isActive = pathname === href;
+                  return (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        className="flex flex-col items-center justify-center gap-1 py-1 text-center w-full"
+                        style={{ color: isActive ? "#E9DDFF" : "#CCC3D8" }}
+                      >
+                        <span
+                          className="flex items-center justify-center rounded-full transition-all"
+                          style={isActive
+                            ? { width: 48, height: 28, background: "rgba(79,70,229,0.8)" }
+                            : { width: 48, height: 28 }
+                          }
+                        >
+                          {icon}
+                        </span>
+                        <span className="text-[11px] font-semibold leading-none whitespace-nowrap">{label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li>
+                  <button
+                    onClick={authed ? logout : openLogin}
+                    className="flex flex-col items-center justify-center gap-1 py-1 text-center w-full"
+                    style={{ color: "#CCC3D8" }}
+                  >
+                    <span className="flex items-center justify-center rounded-full" style={{ width: 48, height: 28 }}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
+                    </span>
+                    <span className="text-[11px] font-semibold leading-none whitespace-nowrap">{authed ? "Logout" : "Login"}</span>
+                  </button>
+                </li>
+              </ul>
             </nav>
           </footer>
 
@@ -316,7 +362,7 @@ function AppShell({ children }) {
           {/* Drawer burger mobile */}
           {showBurger && (
             <div className="fixed inset-0 z-40 md:hidden" onClick={() => setShowBurger(false)}>
-              <div className="absolute top-16 left-6 w-48 bg-[#2a1a6e]/95 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl overflow-hidden" onClick={e => e.stopPropagation()}>
+              <div className="absolute top-16 left-6 w-48 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl overflow-hidden" style={{ background: "rgba(25,37,102,0.95)" }} onClick={e => e.stopPropagation()}>
                 {DIVERS_ITEMS.map(({ label, href }) => href ? (
                   <Link key={label} href={href} onClick={() => setShowBurger(false)}
                     className={`block px-5 py-3 text-sm hover:bg-white/10 hover:text-white transition-colors border-b border-white/10 last:border-0 ${pathname === href ? "text-white font-medium" : "text-gray-300"}`}>
