@@ -29,6 +29,7 @@ export default function RootLayout({ children }) {
         <title>The Crypto Athletes Club</title>
         <meta name="description" content="Dashboard de suivi des performances & actifs" />
         <meta charSet="UTF-8" />
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
       </head>
 
       <body suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} antialiased h-[100dvh] overflow-hidden md:h-auto md:overflow-visible`}>

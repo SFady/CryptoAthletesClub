@@ -51,9 +51,9 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
       className="cursor-pointer flex flex-col gap-2 px-2.5 py-2 rounded-2xl backdrop-blur-md transition-transform duration-100 active:translate-y-px select-none"
       style={cardStyle}
     >
-      <div className="w-full flex items-center justify-start gap-1.5">
-        <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0" style={iconContainerStyle}>
-          <Icon style={{ fontSize: 13 }} />
+      <div className="w-full flex items-stretch justify-start gap-1.5">
+        <div className="w-6 self-stretch rounded-sm flex items-center justify-center flex-shrink-0" style={iconContainerStyle}>
+          <Icon style={{ fontSize: 16 }} />
         </div>
         <div className="flex flex-col min-w-0">
           <span className="text-[11px] font-semibold tracking-wide leading-tight truncate" style={{ color: "#E9DDFF" }}>{name}</span>
@@ -61,9 +61,9 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
         </div>
       </div>
       <div className="flex items-center gap-1.5 w-full">
-        <svg viewBox="0 0 24 24" className="w-3 h-3 flex-shrink-0" fill="#D2BBFF" aria-hidden="true">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.87L12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z" />
-        </svg>
+        <span className="w-6 flex items-center justify-center flex-shrink-0">
+          <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#D2BBFF", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">star</span>
+        </span>
         <div className="relative flex-1 h-3.5 rounded-full overflow-hidden flex items-center justify-center"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
           <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(level), background: "linear-gradient(to right, #4F46E5, #BF037A)" }} />
@@ -71,9 +71,9 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
         </div>
       </div>
       <div className="flex items-center gap-1.5 w-full">
-        <svg viewBox="0 0 24 24" className="w-3 h-3 flex-shrink-0" fill="#29E283" aria-hidden="true">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        </svg>
+        <span className="w-6 flex items-center justify-center flex-shrink-0">
+          <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#29E283", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">shield</span>
+        </span>
         <div className="relative flex-1 h-3.5 rounded-full overflow-hidden flex items-center justify-center"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
           <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "#065F46" }} />
@@ -478,10 +478,18 @@ export default function Home() {
     : "/images/runner_init2.png";
 
   const activityTabs = [
-    { key: "Run",   label: "Run",   Icon: FaRunning },
-    { key: "Walk",  label: "Walk",  Icon: FaWalking },
-    { key: "Cycle", label: "Cycle", Icon: FaBiking  },
-    { key: "Swim",  label: "Swim",  Icon: FaSwimmer },
+    { key: "Run",   label: "Run",   icon: (
+      <svg className="w-5 h-4 shrink-0" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true">
+        <rect x="1.5" y="7" width="5.5" height="2" rx="1"/>
+        <rect x="2.5" y="11" width="3.5" height="2" rx="1"/>
+        <rect x="1.5" y="15" width="5.5" height="2" rx="1"/>
+        <circle cx="19" cy="4.5" r="2.1"/>
+        <path d="M16.2 8.2c-.6 0-1.2.2-1.7.6l-2.6 2.1a1 1 0 0 0 1.2 1.6l2.1-1.6 1.5.7-2.2 4.3-3.6.7a1.1 1.1 0 0 0 .4 2.1l4.4-.8c.4-.1.8-.3 1-.7l1.5-2.9 2.1 1.8-.8 4.1a1.1 1.1 0 1 0 2.1.4l1-4.9c.1-.4 0-.9-.4-1.2l-2.4-2.1 1-2.1 1.5 1.1c.3.2.7.3 1.1.2l2.1-.5a1 1 0 1 0-.5-1.9l-1.5.4-1.9-1.5a2.8 2.8 0 0 0-1.7-.7h-1.8Z"/>
+      </svg>
+    )},
+    { key: "Walk",  label: "Walk",  icon: <span className="material-symbols-outlined shrink-0" style={{ fontSize: "16px" }} aria-hidden="true">directions_walk</span> },
+    { key: "Cycle", label: "Cycle", icon: <span className="material-symbols-outlined shrink-0" style={{ fontSize: "16px" }} aria-hidden="true">directions_bike</span> },
+    { key: "Swim",  label: "Swim",  icon: <span className="material-symbols-outlined shrink-0" style={{ fontSize: "16px" }} aria-hidden="true">pool</span> },
   ];
 
   const leftCards = [
@@ -516,25 +524,42 @@ export default function Home() {
 
       {/* Strava / HC popup */}
       {stravaPopup && stravaActivities && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setStravaPopup(false)}>
-          <div className="bg-[#2a1a6e] border border-white/20 rounded-2xl shadow-2xl p-5 w-full max-w-sm" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-white font-bold text-lg flex items-center gap-2">
-                {activitySource === "hc" ? (
-                  <svg viewBox="0 0 24 24" fill="#34d399" className="w-5 h-5">
-                    <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/>
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="#FC4C02" className="w-5 h-5">
-                    <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.599h4.172L10.463 0l-7 13.828h4.169" />
-                  </svg>
-                )}
-                Recent activities
-              </h2>
-              <button onClick={() => setStravaPopup(false)} className="text-gray-400 hover:text-white text-xl leading-none">×</button>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: "rgba(16,23,66,0.80)", backdropFilter: "blur(4px)" }}
+          onClick={() => setStravaPopup(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-lg p-4 flex flex-col gap-3"
+            style={{
+              background: "linear-gradient(to bottom, rgba(55,66,135,0.95), rgba(25,37,102,0.95))",
+              border: "1px solid #465196",
+              boxShadow: "0 20px 50px rgba(5,8,30,0.75), inset 0 1px 0 rgba(255,255,255,0.14)",
+              backdropFilter: "blur(12px)",
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 flex-shrink-0" style={{ color: "#29E283" }} aria-hidden="true">
+                  <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
+                </svg>
+                <h2 className="font-bold text-base leading-none truncate" style={{ color: "#E9DDFF" }}>Recent activities</h2>
+              </div>
+              <button
+                onClick={() => setStravaPopup(false)}
+                aria-label="Close recent activities"
+                className="inline-flex items-center justify-center w-7 h-7 rounded-md flex-shrink-0 transition-colors"
+                style={{ background: "#2D387A", border: "1px solid #465196", color: "#CCC3D8" }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: "18px", lineHeight: 1 }} aria-hidden="true">close</span>
+              </button>
             </div>
-            {stravaActivities.length === 0 ? (
-              <p className="text-gray-400 text-sm text-center">No activity this week</p>
+
+            {/* Activity list */}
+            {stravaActivities.filter(a => a.sport_type in activityTypeId).length === 0 ? (
+              <p className="text-sm text-center" style={{ color: "#CCC3D8" }}>No activity this week</p>
             ) : (
               <ul className="flex flex-col gap-2 overflow-y-auto max-h-[55vh]">
                 {stravaActivities.filter(a => a.sport_type in activityTypeId).sort((a, b) => new Date(b.start_date) - new Date(a.start_date)).map(a => {
@@ -545,53 +570,70 @@ export default function Home() {
                   const alreadyIn = dbDates.has(`${dateKey}_${timeKey}_${a.sport_type}_${km}`)
                                  || dbDates.has(`${dateKey}_${a.sport_type}_${km}`);
                   const dayUsed = !alreadyIn && dbDays.has(dateKey);
+                  const done = quickEntryStatus[a.id] === "done" || alreadyIn;
+                  const loading = quickEntryStatus[a.id] === "loading";
+                  const error = quickEntryStatus[a.id] === "error";
+
+                  const sportIcon = {
+                    Run: (
+                      <svg className="w-5 h-4" viewBox="0 0 28 24" fill="currentColor" style={{ color: "#D2BBFF" }} aria-hidden="true">
+                        <rect x="1.5" y="7" width="5.5" height="2" rx="1"/>
+                        <rect x="2.5" y="11" width="3.5" height="2" rx="1"/>
+                        <rect x="1.5" y="15" width="5.5" height="2" rx="1"/>
+                        <circle cx="19" cy="4.5" r="2.1"/>
+                        <path d="M16.2 8.2c-.6 0-1.2.2-1.7.6l-2.6 2.1a1 1 0 0 0 1.2 1.6l2.1-1.6 1.5.7-2.2 4.3-3.6.7a1.1 1.1 0 0 0 .4 2.1l4.4-.8c.4-.1.8-.3 1-.7l1.5-2.9 2.1 1.8-.8 4.1a1.1 1.1 0 1 0 2.1.4l1-4.9c.1-.4 0-.9-.4-1.2l-2.4-2.1 1-2.1 1.5 1.1c.3.2.7.3 1.1.2l2.1-.5a1 1 0 1 0-.5-1.9l-1.5.4-1.9-1.5a2.8 2.8 0 0 0-1.7-.7h-1.8Z"/>
+                      </svg>
+                    ),
+                    Walk: <span className="material-symbols-outlined" style={{ fontSize: "16px", lineHeight: 1, color: "#D2BBFF" }} aria-hidden="true">directions_walk</span>,
+                    Ride: <span className="material-symbols-outlined" style={{ fontSize: "16px", lineHeight: 1, color: "#D2BBFF" }} aria-hidden="true">directions_bike</span>,
+                    Swim: <span className="material-symbols-outlined" style={{ fontSize: "16px", lineHeight: 1, color: "#D2BBFF" }} aria-hidden="true">pool</span>,
+                  };
+
                   return (
-                    <li key={a.id} className={`flex items-center justify-between rounded-xl px-3 py-2.5 ${dayUsed ? "bg-white/[0.02] opacity-40" : "bg-white/5"}`}>
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-8 flex justify-center flex-shrink-0">{activityIcon[a.sport_type]}</div>
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-gray-400 text-[15px] whitespace-nowrap [font-variant-numeric:tabular-nums]">
-                            {(() => {
-                              const d = new Date(a.start_date_local);
-                              const pad = (n) => String(n).padStart(2, "0");
-                              const dateStr = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-                              const timeStr = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
-                              return `${dateStr} ${timeStr}`;
-                            })()}
+                    <li
+                      key={a.id}
+                      className={`rounded-md px-3 py-2 grid items-center gap-2 transition-colors ${dayUsed ? "opacity-40" : ""}`}
+                      style={{
+                        gridTemplateColumns: "20px 1fr auto 28px",
+                        background: "rgba(16,23,66,0.85)",
+                        border: "1px solid rgba(70,81,150,0.80)",
+                      }}
+                    >
+                      <span className="justify-self-center flex items-center">{sportIcon[a.sport_type] ?? sportIcon.Run}</span>
+                      <span className="text-xs whitespace-nowrap tabular-nums" style={{ color: "#CCC3D8" }}>
+                        {(() => {
+                          const d = new Date(a.start_date_local);
+                          const pad = (n) => String(n).padStart(2, "0");
+                          return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+                        })()}
+                      </span>
+                      <span className="font-bold text-xs whitespace-nowrap text-right tabular-nums" style={{ color: "#FBBF24" }}>{(a.distance / 1000).toFixed(2)} km</span>
+                      <button
+                        type="button"
+                        disabled={done || dayUsed || loading}
+                        onClick={() => handleQuickEntry(a)}
+                        className="w-7 h-7 rounded-sm flex items-center justify-center transition-colors"
+                        style={
+                          done && !dayUsed
+                            ? { background: "#065F46", border: "1px solid #29E283", color: "#E9DDFF", cursor: "default" }
+                            : dayUsed
+                            ? { background: "transparent", border: "1px solid rgba(70,81,150,0.4)", color: "rgba(255,255,255,0.2)", cursor: "not-allowed" }
+                            : error
+                            ? { background: "rgba(190,18,60,0.1)", border: "1px solid rgba(190,18,60,0.4)", color: "#fb7185" }
+                            : { background: "rgba(41,226,131,0.1)", border: "1px solid #29E283", color: "#29E283" }
+                        }
+                      >
+                        {loading ? (
+                          <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 animate-spin">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={3} strokeOpacity="0.25" />
+                            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth={3} strokeLinecap="round" />
+                          </svg>
+                        ) : (
+                          <span className="material-symbols-outlined" style={{ fontSize: "16px", lineHeight: 1 }} aria-hidden="true">
+                            {done && !dayUsed ? "check" : error ? "error" : "check"}
                           </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="text-[#FF8C5A] font-bold text-[15px] w-[78px] text-right [font-variant-numeric:tabular-nums]">{(a.distance / 1000).toFixed(2)} km</span>
-                        <button
-                          type="button"
-                          disabled={alreadyIn || dayUsed || quickEntryStatus[a.id] === "loading" || quickEntryStatus[a.id] === "done"}
-                          onClick={() => handleQuickEntry(a)}
-                          className={`flex items-center justify-center transition-colors border rounded-lg p-2.5
-                            ${(quickEntryStatus[a.id] === "done" || alreadyIn)
-                              ? "text-emerald-400 border-emerald-400/40 cursor-default"
-                              : dayUsed
-                              ? "text-white/20 border-white/10 cursor-not-allowed"
-                              : quickEntryStatus[a.id] === "error"
-                              ? "text-rose-400 border-rose-400/40 hover:border-rose-400/60"
-                              : "text-white/60 hover:text-white border-white/30 hover:border-white/60"}`}
-                        >
-                          {quickEntryStatus[a.id] === "loading" ? (
-                            <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6 animate-spin">
-                              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={3} strokeOpacity="0.25" />
-                              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth={3} strokeLinecap="round" />
-                            </svg>
-                          ) : (quickEntryStatus[a.id] === "done" || alreadyIn) && !dayUsed ? (
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} className="w-6 h-6">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                          ) : (
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} className="w-6 h-6">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5 12l7-7 7 7" />
-                            </svg>
-                          )}
-                        </button>
-                      </div>
+                        )}
+                      </button>
                     </li>
                   );
                 })}
@@ -622,15 +664,14 @@ export default function Home() {
             className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md transition-colors"
             style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
           >
-            <svg viewBox="0 0 24 24" fill="#34d399" className="w-5 h-5 flex-shrink-0">
-              <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px] flex-shrink-0" style={{ color: "#29E283" }}>
+              <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
             </svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4 flex-shrink-0" style={{ color: "#CCC3D8" }}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+            <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "15px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0" style={{ color: "#D2BBFF" }}>
               <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
               <line x1="10" y1="5" x2="14" y2="5"/>
+              <line x1="9.5" y1="19" x2="14.5" y2="19"/>
             </svg>
           </button>
         ) : (
@@ -681,15 +722,14 @@ export default function Home() {
               cursor: stravaConnected ? "pointer" : "not-allowed",
             }}
           >
-            <svg viewBox="0 0 24 24" fill="#FC4C02" className="w-5 h-5 flex-shrink-0">
-              <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.599h4.172L10.463 0l-7 13.828h4.169" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px] flex-shrink-0" style={{ color: "#29E283" }}>
+              <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
             </svg>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4 flex-shrink-0" style={{ color: "#CCC3D8" }}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+            <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "15px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0" style={{ color: "#D2BBFF" }}>
               <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
               <line x1="10" y1="5" x2="14" y2="5"/>
+              <line x1="9.5" y1="19" x2="14.5" y2="19"/>
             </svg>
           </button>
         )}
@@ -698,7 +738,7 @@ export default function Home() {
       {/* Activity type segmented tabs */}
       <div className="w-full max-w-sm md:max-w-[550px] mx-auto mb-3 grid grid-cols-4 gap-1 p-1 rounded-md"
         style={{ background: "#101742", border: "1px solid #465196" }}>
-        {activityTabs.map(({ key, label, Icon }) => (
+        {activityTabs.map(({ key, label, icon }) => (
           <button
             key={key}
             type="button"
@@ -708,8 +748,8 @@ export default function Home() {
               ? { background: "#2D387A", color: "#E9DDFF" }
               : { color: "#CCC3D8" }}
           >
-            <Icon style={{ fontSize: 15 }} />
-            <span>{label}</span>
+            {icon}
+            <span className="leading-none">{label}</span>
           </button>
         ))}
       </div>
@@ -717,7 +757,7 @@ export default function Home() {
       {/* Equipment section */}
       <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-center gap-3 py-4 mb-2">
         {/* Left 4 columns */}
-        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80 -translate-y-2">
+        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80">
           {leftCards.map(({ key, name, Icon }) => {
             const { owned, level, condition } = getCardProps(key);
             return (
@@ -750,7 +790,7 @@ export default function Home() {
         </div>
 
         {/* Right 4 columns */}
-        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80 translate-y-3">
+        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80">
           {rightCards.map(({ key, name, Icon }) => {
             const { owned, level, condition } = getCardProps(key);
             return (
@@ -778,55 +818,13 @@ export default function Home() {
         </span>
       </div>
 
-      {/* Stats table */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-lg overflow-hidden mb-4"
-        style={{ background: "#192566", border: "1px solid #465196" }}>
-        <table className="w-full text-sm">
-          <tbody>
-            {showDefits && (
-              <tr style={{ borderBottom: "1px solid #465196" }}>
-                <td className="py-2.5 px-4" style={{ color: "#CCC3D8" }}>
-                  <span className="inline-flex items-center gap-1">
-                    DEFIT
-                    <span
-                      onClick={() => setOpen(!open)}
-                      className="relative inline-flex items-center justify-center w-4 h-4 text-xs rounded-full cursor-pointer"
-                      style={{ border: "1px solid #465196", color: "#CCC3D8" }}
-                    >
-                      ?
-                      {open && (
-                        <span className="absolute bottom-full mb-2 left-0 sm:left-1/2 sm:-translate-x-1/2 w-[230px] sm:w-[300px] px-3 py-2 rounded text-xs text-left whitespace-pre-line shadow-lg z-10"
-                          style={{ background: "#101742", color: "#E9DDFF", border: "1px solid #465196" }}>
-                          Defits currently locked and not withdrawable.{`\n`}Not counted in the total.
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                </td>
-                <td className="py-2.5 px-4 text-right font-semibold tabular-nums" style={{ color: "#CCC3D8" }}>
-                  {Number(defitAmount * defitPrice)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $" ?? "..."}
-                </td>
-              </tr>
-            )}
-            <tr style={{ borderBottom: "1px solid #465196" }}>
-              <td className="py-2.5 px-4" style={{ color: "#CCC3D8" }}>Items</td>
-              <td className="py-2.5 px-4 text-right font-semibold tabular-nums" style={{ color: "#E9DDFF" }}>
-                {Number(user_liquidity)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
-              </td>
-            </tr>
-            <tr style={{ borderBottom: "1px solid #465196" }}>
-              <td className="py-2.5 px-4" style={{ color: "#CCC3D8" }}>Earned</td>
-              <td className="py-2.5 px-4 text-right font-semibold tabular-nums" style={{ color: "#E9DDFF" }}>
-                {Number(dollarAmount)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        {/* Total row */}
-        <div className="flex items-center justify-between px-6 py-3" style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)" }}>
-          <span className="font-bold text-sm uppercase tracking-wide text-white">TOTAL</span>
+      {/* Total Earned banner — matching reference */}
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-lg mb-4"
+        style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)" }}>
+        <div className="flex items-center justify-between px-6 py-3">
+          <span className="font-bold text-sm uppercase tracking-wide text-white">TOTAL EARNED</span>
           <span className="font-bold text-base tabular-nums text-white">
-            {Number(dollarAmount + user_liquidity)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
+            {Number(dollarAmount)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
           </span>
         </div>
       </div>
