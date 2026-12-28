@@ -649,7 +649,7 @@ export default function Home() {
           <select
             value={selected}
             onChange={handleSelect}
-            className="pl-3 pr-7 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2"
+            className="h-12 min-w-40 pl-4 pr-8 rounded-md text-base font-medium focus:outline-none focus:ring-2"
             style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF", appearance: "none", WebkitAppearance: "none" }}
           >
             <option value="1" style={{ background: "#232E6E" }}>Usopp</option>
@@ -657,7 +657,7 @@ export default function Home() {
             <option value="2" style={{ background: "#232E6E" }}>DTeach</option>
             <option value="4" style={{ background: "#232E6E" }}>Jinbe</option>
           </select>
-          <svg className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#E9DDFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#E9DDFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M6 9l6 6 6-6"/>
           </svg>
         </div>
@@ -666,14 +666,14 @@ export default function Home() {
           <button
             onClick={handleHCButton}
             title="Fetch Health Connect activities"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md transition-colors"
+            className="inline-flex items-center justify-center gap-2 h-12 px-4 rounded-md transition-colors"
             style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px] flex-shrink-0" style={{ color: "#29E283" }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 flex-shrink-0" style={{ color: "#29E283" }}>
               <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
             </svg>
-            <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "15px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0" style={{ color: "#D2BBFF" }}>
+            <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "18px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-6 h-6 flex-shrink-0" style={{ color: "#D2BBFF" }}>
               <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
               <line x1="10" y1="5" x2="14" y2="5"/>
               <line x1="9.5" y1="19" x2="14.5" y2="19"/>
@@ -718,7 +718,7 @@ export default function Home() {
               } catch { /* ignore */ }
             }}
             title="Fetch Strava activities"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md transition-colors"
+            className="inline-flex items-center justify-center gap-2 h-12 px-4 rounded-md transition-colors"
             style={{
               background: "#2D387A",
               border: "1px solid #465196",
@@ -727,11 +727,11 @@ export default function Home() {
               cursor: stravaConnected ? "pointer" : "not-allowed",
             }}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px] flex-shrink-0" style={{ color: "#29E283" }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 flex-shrink-0" style={{ color: "#29E283" }}>
               <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
             </svg>
-            <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "15px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0" style={{ color: "#D2BBFF" }}>
+            <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "18px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-6 h-6 flex-shrink-0" style={{ color: "#D2BBFF" }}>
               <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
               <line x1="10" y1="5" x2="14" y2="5"/>
               <line x1="9.5" y1="19" x2="14.5" y2="19"/>
@@ -741,14 +741,14 @@ export default function Home() {
       </div>
 
       {/* Activity type segmented tabs */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto grid grid-cols-4 gap-1 p-1 rounded-md"
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-md"
         style={{ background: "#101742", border: "1px solid #465196" }}>
         {activityTabs.map(({ key, label, icon }) => (
           <button
             key={key}
             type="button"
             onClick={() => setActivityType(key)}
-            className="inline-flex items-center justify-center gap-1 py-2 px-1 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 h-11 px-2 rounded-sm text-sm font-semibold whitespace-nowrap transition-colors"
             style={activityType === key
               ? { background: "#2D387A", color: "#E9DDFF" }
               : { color: "#CCC3D8" }}
