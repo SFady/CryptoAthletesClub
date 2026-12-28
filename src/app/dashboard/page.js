@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDefitPrice } from "../api/useDefitPrice/useDefitPrice";
 import { FaRunning, FaWalking, FaBiking, FaSwimmer, FaTshirt, FaSocks, FaShoePrints } from "react-icons/fa";
 import { GiShorts, GiWatch } from "react-icons/gi";
@@ -184,6 +184,8 @@ export default function Home() {
   const USER_ID_MAP = { usopp: "1", dteach: "2", nicor: "3", jinbe: "4" };
 
   const [selected, setSelected] = useState("1");
+  const [runnerDropdownOpen, setRunnerDropdownOpen] = useState(false);
+  const runnerDropdownRef = useRef(null);
   const [activityType, setActivityType] = useState("Run");
   const [gearModal, setGearModal] = useState(null);
 
@@ -269,13 +271,28 @@ export default function Home() {
     } catch { /* ignore */ }
   }, []);
 
-  const handleSelect = (e) => {
-    const id = e.target.value;
+  const handleSelectId = (id) => {
     setSelected(id);
+    setRunnerDropdownOpen(false);
     localStorage.setItem("selectedAthlete", id);
     fetchDefitAmount(id);
     fetchBoostMax(id);
   };
+
+  useEffect(() => {
+    if (!runnerDropdownOpen) return;
+    const handleClickOutside = (e) => {
+      if (runnerDropdownRef.current && !runnerDropdownRef.current.contains(e.target)) {
+        setRunnerDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [runnerDropdownOpen]);
 
   const dataBySelected = {
     "1": {
@@ -645,21 +662,33 @@ export default function Home() {
 
       {/* Runner selector + sync button */}
       <div className="w-full max-w-sm md:max-w-[550px] mx-auto flex items-center justify-between gap-3">
-        <div className="relative">
-          <select
-            value={selected}
-            onChange={handleSelect}
-            className="h-12 min-w-40 pl-4 pr-8 rounded-md text-base font-medium focus:outline-none focus:ring-2"
-            style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF", appearance: "none", WebkitAppearance: "none" }}
+        <div className="relative" ref={runnerDropdownRef}>
+          <button
+            type="button"
+            onClick={() => setRunnerDropdownOpen(v => !v)}
+            className="inline-flex items-center justify-between gap-4 h-12 min-w-40 px-4 rounded-md text-base font-medium focus:outline-none"
+            style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
           >
-            <option value="1" style={{ background: "#232E6E" }}>Usopp</option>
-            <option value="3" style={{ background: "#232E6E" }}>Nico Robin</option>
-            <option value="2" style={{ background: "#232E6E" }}>DTeach</option>
-            <option value="4" style={{ background: "#232E6E" }}>Jinbe</option>
-          </select>
-          <svg className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#E9DDFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 9l6 6 6-6"/>
-          </svg>
+            <span>{{ "1": "Usopp", "2": "DTeach", "3": "Nico Robin", "4": "Jinbe" }[selected]}</span>
+            <span className="material-symbols-outlined" style={{ fontSize: "20px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">expand_more</span>
+          </button>
+          {runnerDropdownOpen && (
+            <ul
+              className="absolute left-0 mt-1 w-full rounded-md z-20 shadow-lg overflow-hidden"
+              style={{ background: "#374287", border: "1px solid #465196" }}
+            >
+              {[{ id: "1", name: "Usopp" }, { id: "3", name: "Nico Robin" }, { id: "2", name: "DTeach" }, { id: "4", name: "Jinbe" }].map(r => (
+                <li
+                  key={r.id}
+                  onClick={() => handleSelectId(r.id)}
+                  className="px-4 py-3 text-base font-medium cursor-pointer transition-colors"
+                  style={{ color: selected === r.id ? "#E9DDFF" : "#CCC3D8", background: selected === r.id ? "#2D387A" : "transparent" }}
+                >
+                  {r.name}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {isAndroid ? (
