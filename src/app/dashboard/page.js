@@ -592,27 +592,27 @@ export default function Home() {
                   return (
                     <li
                       key={a.id}
-                      className={`rounded-md px-3 py-2 grid items-center gap-2 transition-colors ${dayUsed ? "opacity-40" : ""}`}
+                      className={`rounded-md px-3 py-3 grid items-center gap-2 transition-colors ${dayUsed ? "opacity-40" : ""}`}
                       style={{
-                        gridTemplateColumns: "20px 1fr auto 28px",
+                        gridTemplateColumns: "22px 1fr auto 36px",
                         background: "rgba(16,23,66,0.85)",
                         border: "1px solid rgba(70,81,150,0.80)",
                       }}
                     >
                       <span className="justify-self-center flex items-center">{sportIcon[a.sport_type] ?? sportIcon.Run}</span>
-                      <span className="text-xs whitespace-nowrap tabular-nums" style={{ color: "#CCC3D8" }}>
+                      <span className="text-sm whitespace-nowrap tabular-nums" style={{ color: "#CCC3D8" }}>
                         {(() => {
                           const d = new Date(a.start_date_local);
                           const pad = (n) => String(n).padStart(2, "0");
                           return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
                         })()}
                       </span>
-                      <span className="font-bold text-xs whitespace-nowrap text-right tabular-nums" style={{ color: "#FBBF24" }}>{(a.distance / 1000).toFixed(2)} km</span>
+                      <span className="font-bold text-sm whitespace-nowrap text-right tabular-nums" style={{ color: "#FBBF24" }}>{(a.distance / 1000).toFixed(2)} km</span>
                       <button
                         type="button"
                         disabled={done || dayUsed || loading}
                         onClick={() => handleQuickEntry(a)}
-                        className="w-7 h-7 rounded-sm flex items-center justify-center transition-colors"
+                        className="w-9 h-9 rounded-sm flex items-center justify-center transition-colors"
                         style={
                           done && !dayUsed
                             ? { background: "#065F46", border: "1px solid #29E283", color: "#E9DDFF", cursor: "default" }
@@ -624,12 +624,12 @@ export default function Home() {
                         }
                       >
                         {loading ? (
-                          <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 animate-spin">
+                          <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 animate-spin">
                             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={3} strokeOpacity="0.25" />
                             <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth={3} strokeLinecap="round" />
                           </svg>
                         ) : (
-                          <span className="material-symbols-outlined" style={{ fontSize: "16px", lineHeight: 1 }} aria-hidden="true">
+                          <span className="material-symbols-outlined" style={{ fontSize: "20px", lineHeight: 1 }} aria-hidden="true">
                             {done && !dayUsed ? "check" : error ? "error" : "check"}
                           </span>
                         )}
