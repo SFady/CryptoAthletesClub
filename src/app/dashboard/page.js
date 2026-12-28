@@ -645,17 +645,22 @@ export default function Home() {
 
       {/* Runner selector + sync button */}
       <div className="w-full max-w-sm md:max-w-[550px] mx-auto flex items-center justify-between gap-3">
-        <select
-          value={selected}
-          onChange={handleSelect}
-          className="px-3 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2"
-          style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
-        >
-          <option value="1" style={{ background: "#232E6E" }}>Usopp</option>
-          <option value="3" style={{ background: "#232E6E" }}>Nico Robin</option>
-          <option value="2" style={{ background: "#232E6E" }}>DTeach</option>
-          <option value="4" style={{ background: "#232E6E" }}>Jinbe</option>
-        </select>
+        <div className="relative">
+          <select
+            value={selected}
+            onChange={handleSelect}
+            className="pl-3 pr-7 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2"
+            style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF", appearance: "none", WebkitAppearance: "none" }}
+          >
+            <option value="1" style={{ background: "#232E6E" }}>Usopp</option>
+            <option value="3" style={{ background: "#232E6E" }}>Nico Robin</option>
+            <option value="2" style={{ background: "#232E6E" }}>DTeach</option>
+            <option value="4" style={{ background: "#232E6E" }}>Jinbe</option>
+          </select>
+          <svg className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#E9DDFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
 
         {isAndroid ? (
           <button
