@@ -50,7 +50,8 @@ const ICON_MAP = {
 };
 
 function ActivityIcon({ name }) {
-  const { icon, color } = ICON_MAP[getActivityType(name)] || ICON_MAP.other;
+  const type = getActivityType(name);
+  const { icon, color } = ICON_MAP[type] || ICON_MAP.other;
   return (
     <div
       className="w-10 h-10 rounded-md flex items-center justify-center shrink-0"
