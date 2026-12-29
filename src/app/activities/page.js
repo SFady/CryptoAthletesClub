@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDefitPrice } from "../api/useDefitPrice/useDefitPrice";
+import { FaRunning } from "react-icons/fa";
 
 function fmtDuration(seconds) {
   const s = Number(seconds) || 0;
@@ -55,7 +56,18 @@ function ActivityIcon({ name }) {
       className="w-10 h-10 rounded-md flex items-center justify-center shrink-0"
       style={{ background: "#2D387A", border: "1px solid #465196" }}
     >
-      <span className="material-symbols-outlined" style={{ fontSize: "20px", lineHeight: 1, color }} aria-hidden="true">{icon}</span>
+      {type === "run" ? (
+        <span className="inline-flex items-center gap-0.5">
+          <span className="flex flex-col gap-0.5">
+            <span className="block h-px w-1.5 bg-white/60 rounded-full" />
+            <span className="block h-px w-1 bg-white/40 rounded-full" />
+            <span className="block h-px w-1.5 bg-white/60 rounded-full" />
+          </span>
+          <FaRunning className="text-white/80 text-lg" />
+        </span>
+      ) : (
+        <span className="material-symbols-outlined" style={{ fontSize: "20px", lineHeight: 1, color }} aria-hidden="true">{icon}</span>
+      )}
     </div>
   );
 }
