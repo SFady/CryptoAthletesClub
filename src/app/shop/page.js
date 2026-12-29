@@ -1,107 +1,225 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function Home() {
-  const CARD_IMG = "/images/amazon.png";
+function authHeader() {
+  try {
+    const { token } = JSON.parse(localStorage.getItem("auth_session") ?? "{}");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch { return {}; }
+}
 
-  const items = [
-    { amount: 25 },
-    { amount: 50 },
-    { amount: 100 },
-  ];
+const VOUCHERS = [
+  { id: 1, title: "Amazon 10 $",  cost: 1000 },
+  { id: 2, title: "Amazon 25 $",  cost: 2500 },
+  { id: 3, title: "Amazon 50 $",  cost: 5000 },
+  { id: 4, title: "Amazon 100 $", cost: 10000 },
+];
 
+export default function ShopPage() {
+  const [points, setPoints] = useState(null);
+  const [codes, setCodes] = useState([]);
   const [pending, setPending] = useState(null);
 
-  const Card = ({ icon, title, children }) => (
-    <div className="rounded-2xl overflow-hidden shadow-lg border border-white/10">
-      <div className="bg-gradient-to-r from-purple-600 via-pink-500 to-rose-400 py-3 px-5 flex items-center gap-2">
-        <span className="text-lg flex-shrink-0">{icon}</span>
-        <h2 className="text-white text-sm font-bold uppercase tracking-widest">{title}</h2>
-      </div>
-      <div className="bg-white/[0.05] backdrop-blur-md">{children}</div>
-    </div>
-  );
+  useEffect(() => {
+    fetch("/api/shop/balance", { headers: authHeader() })
+      .then(r => r.json())
+      .then(d => setPoints(d.points ?? 0))
+      .catch(() => setPoints(0));
+  }, []);
 
-  const confirmBuy = () => {
-    // TODO: brancher la logique d'achat
+  const handleBuy = (voucher) => {
+    if (points === null || points < voucher.cost) return;
+    setPending(voucher);
+  };
+
+  const confirmBuy = async () => {
+    if (!pending) return;
+    try {
+      await fetch("/api/shop/redeem", {
+        method: "POST",
+        headers: { ...authHeader(), "Content-Type": "application/json" },
+        body: JSON.stringify({ voucherId: pending.id }),
+      });
+      setPoints(p => p - pending.cost);
+      setCodes(prev => [{ ...pending, date: "Just now", code: "AMZ4-8P2N-9W5L" }, ...prev]);
+    } catch { /* ignore */ }
     setPending(null);
   };
 
   return (
-    <main className="flex flex-col w-full max-w-[1600px] mx-auto px-4 md:px-8 pt-6 pb-10">
-      <div className="w-full md:max-w-[900px] xl:max-w-[1100px] mx-auto flex flex-col gap-6">
-        <Card icon="🛍️" title="Shop (Coming soon)">
-          <div className="p-4 sm:p-6">
-            <p className="text-white/60 text-sm mb-5">Gift cards</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-              {items.map((item) => (
-                <div
-                  key={item.amount}
-                  className="group flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:border-purple-400/50 hover:shadow-lg hover:shadow-purple-500/20"
-                >
-                  <div className="flex items-center justify-center bg-gradient-to-br from-white/[0.08] to-transparent px-6 py-8">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={CARD_IMG}
-                      alt={`Carte cadeau Amazon ${item.amount}€`}
-                      width={244}
-                      height={153}
-                      className="w-full max-w-[220px] h-auto drop-shadow-xl transition-transform duration-200 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-3 p-4 border-t border-white/10">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <div>
-                        <p className="text-white font-semibold">Amazon Gift Card</p>
-                        <p className="text-white/50 text-xs">Delivered by email</p>
-                      </div>
-                      <p className="text-[#D6C48A] text-xl font-bold whitespace-nowrap">{item.amount} €</p>
-                    </div>
-                    <button
-                      onClick={() => setPending(item)}
-                      className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80"
-                    >
-                      Buy
-                    </button>
-                  </div>
-                </div>
-              ))}
+    <main className="flex flex-col gap-4 w-full max-w-[1600px] mx-auto px-4 md:px-16 pt-3 pb-6">
+
+      {/* Points Balance */}
+      <section aria-label="Points balance">
+        <div
+          className="w-full rounded-lg p-4 flex items-center justify-between gap-3"
+          style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)" }}
+        >
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/80">Available Points</span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-white tabular-nums">
+                {points === null ? "—" : points.toLocaleString("en-US")}
+              </span>
+              <span className="text-sm font-semibold text-white/80">pts</span>
             </div>
           </div>
-        </Card>
-      </div>
+          <div
+            className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: "rgba(16,23,66,0.25)" }}
+          >
+            <span className="material-symbols-outlined text-white" style={{ fontSize: "24px", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">stars</span>
+          </div>
+        </div>
+      </section>
 
+      {/* Vouchers */}
+      <section aria-label="Amazon gift cards">
+        <ul className="flex flex-col gap-3">
+          {VOUCHERS.map(v => {
+            const affordable = points !== null && points >= v.cost;
+            const ptsLeft = points !== null ? Math.max(0, v.cost - points) : v.cost;
+            const progress = points !== null ? Math.min((points / v.cost) * 100, 100) : 0;
+            return (
+              <li key={v.id}>
+                <article
+                  className="w-full rounded-lg p-4 flex flex-col gap-3"
+                  style={{ background: "#232E6E", border: "1px solid #465196" }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-12 h-12 rounded-md flex items-center justify-center shrink-0"
+                        style={{
+                          background: "#2D387A",
+                          border: "1px solid #465196",
+                          color: affordable ? "#D2BBFF" : "#CCC3D8",
+                        }}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: "24px" }} aria-hidden="true">
+                          {affordable ? "card_giftcard" : "lock"}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-base font-semibold" style={{ color: "#E9DDFF" }}>{v.title}</span>
+                        <span className="text-xs" style={{ color: "#CCC3D8" }}>
+                          {v.cost.toLocaleString("en-US")} pts
+                          {!affordable && points !== null && ` · ${ptsLeft.toLocaleString("en-US")} pts left`}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!affordable}
+                      onClick={() => handleBuy(v)}
+                      className="shrink-0 inline-flex items-center justify-center px-4 py-1.5 rounded-full text-sm font-semibold transition-opacity"
+                      style={affordable
+                        ? { background: "#4F46E5", color: "#EDE9FE" }
+                        : { background: "#374287", color: "#CCC3D8", opacity: 0.7, cursor: "not-allowed" }
+                      }
+                    >
+                      {affordable ? "Buy" : "Locked"}
+                    </button>
+                  </div>
+                  {!affordable && points !== null && (
+                    <div
+                      className="relative w-full h-2 rounded-full overflow-hidden"
+                      style={{ background: "#374287" }}
+                      role="progressbar"
+                      aria-valuenow={points}
+                      aria-valuemin={0}
+                      aria-valuemax={v.cost}
+                    >
+                      <div
+                        className="absolute inset-y-0 left-0 rounded-full"
+                        style={{ width: `${progress}%`, background: "linear-gradient(to right, #4F46E5, #BF037A)" }}
+                      />
+                    </div>
+                  )}
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Redeemed Codes */}
+      {codes.length > 0 && (
+        <section aria-label="Redeemed codes">
+          <ul className="flex flex-col gap-3">
+            {codes.map((c, i) => (
+              <li key={i}>
+                <article
+                  className="w-full rounded-lg p-4 flex flex-col gap-3"
+                  style={{ background: "#232E6E", border: "1px solid #465196" }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-base font-semibold" style={{ color: "#E9DDFF" }}>{c.title}</span>
+                      <span className="text-xs" style={{ color: "#CCC3D8" }}>{c.date} · {c.cost.toLocaleString("en-US")} pts</span>
+                    </div>
+                    <span
+                      className="px-2 py-0.5 rounded-full text-xs font-semibold"
+                      style={{ background: "#007640", color: "#78FFA9" }}
+                    >Active</span>
+                  </div>
+                  <div
+                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-md"
+                    style={{ background: "#101742", border: "1px solid #465196" }}
+                  >
+                    <span className="font-mono text-sm font-semibold tabular-nums" style={{ color: "#D2BBFF" }}>{c.code}</span>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 text-xs font-semibold transition-colors"
+                      style={{ color: "#CCC3D8" }}
+                      onClick={() => navigator.clipboard?.writeText(c.code)}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: "16px" }} aria-hidden="true">content_copy</span>
+                      Copy
+                    </button>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Confirmation Modal */}
       {pending && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-40 flex items-center justify-center p-4"
+          style={{ background: "rgba(16,23,66,0.80)", backdropFilter: "blur(4px)" }}
           onClick={() => setPending(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#1a1325] shadow-xl p-6"
-            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-lg p-6 flex flex-col gap-5 shadow-xl"
+            style={{ background: "#232E6E", border: "1px solid #465196" }}
+            onClick={e => e.stopPropagation()}
           >
-            <h3 className="text-white text-lg font-bold mb-4">Confirm purchase</h3>
-            <div className="flex items-center gap-4 mb-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={CARD_IMG} alt="" width={244} height={153} className="w-28 h-auto" />
-              <div>
-                <p className="text-white font-semibold text-sm">Amazon Gift Card</p>
-                <p className="text-[#D6C48A] text-lg font-bold">{pending.amount} €</p>
-              </div>
+            <div className="flex flex-col gap-1">
+              <h2 className="text-lg font-bold" style={{ color: "#E9DDFF" }}>Confirm Exchange</h2>
+              <p className="text-sm" style={{ color: "#CCC3D8" }}>
+                Exchange {pending.cost.toLocaleString("en-US")} pts for a {pending.title} gift card?
+              </p>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <button
+                type="button"
                 onClick={() => setPending(null)}
-                className="bg-white/10 hover:bg-white/20 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors border border-white/20"
+                className="py-2 px-4 rounded-full text-sm font-semibold transition-colors"
+                style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={confirmBuy}
-                className="bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-opacity"
+                className="py-2 px-4 rounded-full text-sm font-semibold transition-opacity hover:opacity-90"
+                style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)", color: "#fff" }}
               >
                 Confirm
               </button>
