@@ -37,16 +37,16 @@ const MESSAGES = [
     {
         key: "infoMessage_v1",
         title: "Congratulations",
-        startDate: new Date("2026-12-21T00:00:00"),
-        deadline: new Date("2026-12-27T00:00:00"),
+        startDate: new Date("2026-12-28T00:00:00"),
+        deadline: new Date("2027-01-03T00:00:00"),
         confetti: true,
         content: (
             <div className="flex items-start gap-4">
                 <GiTrophy className="w-16 h-16 shrink-0 mt-1 text-[#D6C48A]" />
                 <ul className="text-left list-disc pl-4 space-y-2 text-white/80 text-sm sm:text-base">
                     <li>Weekly longest running distance winner: Nico Robin</li>
-                    <li>Distance of 30.63 km.</li>
-                    <li>Exceptional prize of 0.63 $ !!!</li>
+                    <li>Distance of 31.73 km.</li>
+                    <li>Exceptional prize of 0.61 $ !!!</li>
                 </ul>
             </div>
         ),

@@ -201,7 +201,7 @@ export default function StatisticsPage() {
     <main className="flex flex-col gap-4 w-full max-w-[1600px] mx-auto px-4 md:px-16 pt-3 pb-6">
 
       {/* Current Bonus */}
-      <CardSection icon="track_changes" title="Current Bonus" subtitle="Dec 21 – Dec 27">
+      <CardSection icon="track_changes" title="Current Bonus" subtitle="Dec 28 – Jan 03">
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm" style={{ color: "#CCC3D8" }}>Best weekly running distance</span>
           <span className="text-base font-bold tabular-nums" style={{ color: "#29E283" }}>
