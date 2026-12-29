@@ -253,9 +253,18 @@ export default function ActivitiesPage() {
               color: activeFilter === f.id ? "#E9DDFF" : "#CCC3D8",
             }}
           >
-            {f.icon && (
+            {f.id === "run" ? (
+              <span className="inline-flex items-center gap-0.5">
+                <span className="flex flex-col gap-0.5">
+                  <span className="block h-px w-1 rounded-full" style={{ background: "currentColor", opacity: 0.7 }} />
+                  <span className="block rounded-full" style={{ height: "1px", width: "6px", background: "currentColor", opacity: 0.5 }} />
+                  <span className="block h-px w-1 rounded-full" style={{ background: "currentColor", opacity: 0.7 }} />
+                </span>
+                <FaRunning style={{ fontSize: "14px" }} />
+              </span>
+            ) : f.icon ? (
               <span className="material-symbols-outlined" style={{ fontSize: "16px", lineHeight: 1 }} aria-hidden="true">{f.icon}</span>
-            )}
+            ) : null}
             <span>{f.label}</span>
           </button>
         ))}
