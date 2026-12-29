@@ -42,29 +42,29 @@ function getActivityType(name) {
 }
 
 const ICON_MAP = {
-  run:   { icon: "directions_run", color: "#D2BBFF" },
-  walk:  { icon: "directions_walk", color: "#29E283" },
-  cycle: { icon: "directions_bike", color: "#FFAFD1" },
-  swim:  { icon: "pool", color: "#D2BBFF" },
-  other: { icon: "fitness_center", color: "#CCC3D8" },
+  run:   { icon: "directions_run", color: "#fb923c", bg: "rgba(251,146,60,0.15)",  border: "rgba(251,146,60,0.25)" },
+  walk:  { icon: "directions_walk", color: "#60a5fa", bg: "rgba(96,165,250,0.15)", border: "rgba(96,165,250,0.25)" },
+  cycle: { icon: "directions_bike", color: "#4ade80", bg: "rgba(74,222,128,0.15)", border: "rgba(74,222,128,0.25)" },
+  swim:  { icon: "pool",            color: "#22d3ee", bg: "rgba(34,211,238,0.15)", border: "rgba(34,211,238,0.25)" },
+  other: { icon: "fitness_center",  color: "#D6C48A", bg: "rgba(214,196,138,0.15)",border: "rgba(214,196,138,0.25)" },
 };
 
 function ActivityIcon({ name }) {
   const type = getActivityType(name);
-  const { icon, color } = ICON_MAP[type] || ICON_MAP.other;
+  const { icon, color, bg, border } = ICON_MAP[type] || ICON_MAP.other;
   return (
     <div
       className="w-10 h-10 rounded-md flex items-center justify-center shrink-0"
-      style={{ background: "#2D387A", border: "1px solid #465196" }}
+      style={{ background: bg, border: `1px solid ${border}` }}
     >
       {type === "run" ? (
         <span className="inline-flex items-center gap-0.5">
           <span className="flex flex-col gap-0.5">
-            <span className="block h-px w-1.5 bg-white/60 rounded-full" />
-            <span className="block h-px w-1 bg-white/40 rounded-full" />
-            <span className="block h-px w-1.5 bg-white/60 rounded-full" />
+            <span className="block h-px w-1.5 rounded-full" style={{ background: `${color}99` }} />
+            <span className="block h-px w-1 rounded-full"   style={{ background: `${color}66` }} />
+            <span className="block h-px w-1.5 rounded-full" style={{ background: `${color}99` }} />
           </span>
-          <FaRunning className="text-white/80 text-lg" />
+          <FaRunning style={{ color, fontSize: "1.125rem" }} />
         </span>
       ) : (
         <span className="material-symbols-outlined" style={{ fontSize: "20px", lineHeight: 1, color }} aria-hidden="true">{icon}</span>
