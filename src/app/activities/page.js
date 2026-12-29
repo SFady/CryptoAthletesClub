@@ -176,17 +176,17 @@ export default function ActivitiesPage() {
     loadActivities(id, 1, true);
   };
 
-  const now = new Date();
-  const monthRows = rows.filter(r => {
-    const d = new Date(r.date_claimed);
-    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-  });
-  const totalKm = monthRows.reduce((s, r) => s + Number(r.kilometers ?? 0), 0);
-  const totalEarned = monthRows.reduce((s, r) => s + Number(r.boost ?? 0), 0);
-
   const filteredRows = activeFilter === "all"
     ? rows
     : rows.filter(r => getActivityType(r.activity_name) === activeFilter);
+
+  const totalKm = filteredRows.reduce((s, r) => s + Number(r.kilometers ?? 0), 0);
+  const totalEarned = filteredRows.reduce((s, r) => {
+    const gainDefit = (defitsEnabled && showGains)
+      ? (r.defit_amount * r.participation_percentage * defitPrice) / 100
+      : 0;
+    return s + parseFloat((Number(r.boost ?? 0) + gainDefit).toFixed(2));
+  }, 0);
 
   return (
     <main className="flex flex-col gap-4 w-full max-w-[1600px] mx-auto px-4 md:px-16 pt-3 pb-6">
