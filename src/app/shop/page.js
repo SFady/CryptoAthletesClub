@@ -9,24 +9,42 @@ function authHeader() {
   } catch { return {}; }
 }
 
-const VOUCHERS = [
-  { id: 1, title: "Amazon 10 $",  cost: 1000 },
-  { id: 2, title: "Amazon 25 $",  cost: 2500 },
-  { id: 3, title: "Amazon 50 $",  cost: 5000 },
-  { id: 4, title: "Amazon 100 $", cost: 10000 },
+const VOUCHER_AMOUNTS = [
+  { id: 1, title: "Amazon 10 $",  dollars: 10  },
+  { id: 2, title: "Amazon 25 $",  dollars: 25  },
+  { id: 3, title: "Amazon 50 $",  dollars: 50  },
+  { id: 4, title: "Amazon 100 $", dollars: 100 },
 ];
 
 export default function ShopPage() {
   const [points, setPoints] = useState(null);
+  const [pointValue, setPointValue] = useState(null);
   const [codes, setCodes] = useState([]);
   const [pending, setPending] = useState(null);
 
   useEffect(() => {
-    fetch("/api/shop/balance", { headers: authHeader() })
-      .then(r => r.json())
-      .then(d => setPoints(d.points ?? 0))
-      .catch(() => setPoints(0));
+    const USER_ID_MAP = { usopp: "1", dteach: "2", nicor: "3", jinbe: "4" };
+    let userId = "1";
+    try {
+      const { user } = JSON.parse(localStorage.getItem("auth_session") ?? "{}");
+      userId = USER_ID_MAP[user] ?? "1";
+    } catch { /* ignore */ }
+
+    Promise.all([
+      fetch(`/api/get-user-defit-amount?id=${userId}`, { headers: authHeader() }).then(r => r.json()),
+      fetch("/api/app-config?key=point_value_$", { headers: authHeader() }).then(r => r.json()),
+    ]).then(([defit, config]) => {
+      const pv = Number(config.value) || null;
+      setPointValue(pv);
+      const dollars = Number(defit.dollars ?? 0);
+      setPoints(pv ? Math.round(dollars / pv) : 0);
+    }).catch(() => setPoints(0));
   }, []);
+
+  const VOUCHERS = VOUCHER_AMOUNTS.map(v => ({
+    ...v,
+    cost: v.dollars * 100,
+  }));
 
   const handleBuy = (voucher) => {
     if (points === null || points < voucher.cost) return;
@@ -60,7 +78,7 @@ export default function ShopPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-white/80">Available Points</span>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold text-white tabular-nums">
-                {points === null ? "—" : points.toLocaleString("en-US")}
+                {points === null ? "—" : points.toLocaleString("fr-FR")}
               </span>
               <span className="text-sm font-semibold text-white/80">pts</span>
             </div>
@@ -122,7 +140,7 @@ export default function ShopPage() {
                       {affordable ? "Buy" : "Locked"}
                     </button>
                   </div>
-                  {!affordable && points !== null && (
+                  {points !== null && (
                     <div
                       className="relative w-full h-2 rounded-full overflow-hidden"
                       style={{ background: "#374287" }}
