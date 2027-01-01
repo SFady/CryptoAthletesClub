@@ -193,6 +193,7 @@ export default function Home() {
 
   const [open, setOpen] = useState(false);
   const [showDefits, setShowDefits] = useState(false);
+  const [pointValue, setPointValue] = useState(null);
   const [boostMax, setBoostMax] = useState(null);
   const [stravaConnected, setStravaConnected] = useState(false);
   const [stravaActivities, setStravaActivities] = useState(null);
@@ -259,6 +260,7 @@ export default function Home() {
     fetchDefitAmount(finalId);
     fetchBoostMax(finalId);
     fetch('/api/app-config?key=show_defits', { headers: authHeader() }).then(r => r.json()).then(d => setShowDefits(d.value === 'true')).catch(() => {});
+    fetch('/api/app-config?key=point_value_$', { headers: authHeader() }).then(r => r.json()).then(d => setPointValue(Number(d.value) || null)).catch(() => {});
 
     try {
       const { user } = JSON.parse(localStorage.getItem("auth_session") ?? "{}");
@@ -637,7 +639,7 @@ export default function Home() {
                             ? { background: "transparent", border: "1px solid rgba(70,81,150,0.4)", color: "rgba(255,255,255,0.2)", cursor: "not-allowed" }
                             : error
                             ? { background: "rgba(190,18,60,0.1)", border: "1px solid rgba(190,18,60,0.4)", color: "#fb7185" }
-                            : { background: "rgba(41,226,131,0.1)", border: "1px solid #29E283", color: "#29E283" }
+                            : { background: "transparent", border: "1px solid rgba(70,81,150,0.5)" }
                         }
                       >
                         {loading ? (
@@ -645,11 +647,11 @@ export default function Home() {
                             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={3} strokeOpacity="0.25" />
                             <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth={3} strokeLinecap="round" />
                           </svg>
-                        ) : (
-                          <span className="material-symbols-outlined" style={{ fontSize: "20px", lineHeight: 1 }} aria-hidden="true">
-                            {done && !dayUsed ? "check" : error ? "error" : "check"}
+                        ) : (done || error) ? (
+                          <span className="material-symbols-outlined" style={{ fontSize: "20px", lineHeight: 1, color: done && !dayUsed ? "#E9DDFF" : "#fb7185" }} aria-hidden="true">
+                            {done && !dayUsed ? "check" : "error"}
                           </span>
-                        )}
+                        ) : null}
                       </button>
                     </li>
                   );
@@ -847,9 +849,22 @@ export default function Home() {
       <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-full flex items-center justify-between px-6 py-3"
         style={{ background: "#2D387A", border: "1px solid #465196" }}>
         <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#E9DDFF" }}>Max Reward Available</span>
-        <span className="font-bold text-base tabular-nums" style={{ color: "#29E283" }}>
-          {boostMax !== null && !isNaN(boostMax) ? boostMax.toFixed(2) : "—"} $
-        </span>
+        <div className="flex flex-col items-end">
+          {pointValue && boostMax !== null && !isNaN(boostMax) ? (
+            <>
+              <span className="font-bold text-base tabular-nums" style={{ color: "#29E283" }}>
+                {Math.round(boostMax / pointValue).toLocaleString("fr-FR")} pts
+              </span>
+              <span className="text-xs tabular-nums" style={{ color: "#CCC3D8" }}>
+                ({boostMax.toFixed(2)} $)
+              </span>
+            </>
+          ) : (
+            <span className="font-bold text-base tabular-nums" style={{ color: "#29E283" }}>
+              {boostMax !== null && !isNaN(boostMax) ? boostMax.toFixed(2) : "—"} $
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Total Earned banner — matching reference */}
@@ -857,9 +872,22 @@ export default function Home() {
         style={{ background: "linear-gradient(to right, #4F46E5, #BF037A)" }}>
         <div className="flex items-center justify-between px-6 py-3">
           <span className="font-bold text-sm uppercase tracking-wide text-white">TOTAL EARNED</span>
-          <span className="font-bold text-base tabular-nums text-white">
-            {Number(dollarAmount)?.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",", " ") + " $" ?? "..."}
-          </span>
+          <div className="flex flex-col items-end">
+            {pointValue ? (
+              <>
+                <span className="font-bold text-base tabular-nums text-white">
+                  {Math.round(Number(dollarAmount) / pointValue).toLocaleString("fr-FR")} pts
+                </span>
+                <span className="text-xs tabular-nums text-white/70">
+                  ({Number(dollarAmount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $)
+                </span>
+              </>
+            ) : (
+              <span className="font-bold text-base tabular-nums text-white">
+                {Number(dollarAmount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $
+              </span>
+            )}
+          </div>
         </div>
       </div>
 

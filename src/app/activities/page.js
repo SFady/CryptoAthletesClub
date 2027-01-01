@@ -117,6 +117,7 @@ export default function ActivitiesPage() {
 
   const [showGains, setShowGains] = useState(false);
   const [defitsEnabled, setDefitsEnabled] = useState(false);
+  const [pointValue, setPointValue] = useState(null);
 
   const loadActivities = async (userId, pageNum, reset = false) => {
     if (loadingRef.current) return;
@@ -147,6 +148,10 @@ export default function ActivitiesPage() {
     fetch('/api/app-config?key=show_defits', { headers: authHeader() })
       .then(r => r.json())
       .then(d => setDefitsEnabled(d.value === 'true'))
+      .catch(() => {});
+    fetch('/api/app-config?key=point_value_$', { headers: authHeader() })
+      .then(r => r.json())
+      .then(d => setPointValue(Number(d.value) || null))
       .catch(() => {});
   }, []);
 
@@ -236,7 +241,14 @@ export default function ActivitiesPage() {
           style={{ background: "rgba(35,46,110,0.75)", border: "1px solid #465196" }}
         >
           <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#CCC3D8" }}>Total Earned</span>
-          <span className="text-lg font-bold tabular-nums" style={{ color: "#29E283" }}>+{totalEarned.toFixed(2)} $</span>
+          {pointValue ? (
+            <>
+              <span className="text-lg font-bold tabular-nums" style={{ color: "#29E283" }}>{Math.round(totalEarned / pointValue)} pts</span>
+              <span className="text-xs tabular-nums" style={{ color: "#CCC3D8" }}>({totalEarned.toFixed(2)} $)</span>
+            </>
+          ) : (
+            <span className="text-lg font-bold tabular-nums" style={{ color: "#29E283" }}>{totalEarned.toFixed(2)} $</span>
+          )}
         </article>
       </section>
 
@@ -301,9 +313,20 @@ export default function ActivitiesPage() {
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-0.5 shrink-0">
-                      <span className="text-base font-semibold tabular-nums" style={{ color: "#29E283" }}>
-                        +{totalReward.toFixed(2)} $
-                      </span>
+                      {pointValue ? (
+                        <>
+                          <span className="text-base font-semibold tabular-nums" style={{ color: "#29E283" }}>
+                            {Math.round(totalReward / pointValue)} pts
+                          </span>
+                          <span className="text-xs tabular-nums" style={{ color: "#CCC3D8" }}>
+                            ({totalReward.toFixed(2)} $)
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-base font-semibold tabular-nums" style={{ color: "#29E283" }}>
+                          {totalReward.toFixed(2)} $
+                        </span>
+                      )}
                       {defitsEnabled && showGains && (
                         <span className="text-xs tabular-nums" style={{ color: "#FFAFD1" }}>
                           {row.defit_amount} Defits
