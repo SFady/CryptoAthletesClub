@@ -486,13 +486,13 @@ export default function Home() {
     }
   };
 
-  const avatarSrc = selected === "1"
-    ? "/images/runner_init3.png"
-    : selected === "4"
-    ? "/images/runner_init1.png"
-    : selected === "2"
-    ? "/images/runner_init4.png"
-    : "/images/runner_init2.png";
+  const avatarSrc = activityType === "Walk"
+    ? "/images/walker.png"
+    : activityType === "Swim"
+    ? "/images/swimmer.png"
+    : activityType === "Cycle"
+    ? "/images/cycler.png"
+    : "/images/runner.png";
 
   const activityTabs = [
     { key: "Run",   label: "Run",   icon: (
@@ -789,9 +789,9 @@ export default function Home() {
       </div>
 
       {/* Equipment section */}
-      <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-center gap-3 py-4">
-        {/* Left 4 columns */}
-        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80">
+      <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-stretch gap-2 py-4" style={{ height: "320px" }}>
+        {/* Left 3 columns */}
+        <ul className="col-span-3 flex flex-col justify-between gap-2 h-full">
           {leftCards.map(({ key, name, Icon }) => {
             const { owned, level, condition } = getCardProps(key);
             return (
@@ -809,22 +809,22 @@ export default function Home() {
           })}
         </ul>
 
-        {/* Center 4 columns — avatar */}
-        <div className="col-span-4 flex items-center justify-center h-80">
+        {/* Center 6 columns — avatar */}
+        <div className="col-span-6 flex items-center justify-center h-full">
           <div className="relative flex items-center justify-center w-full h-full">
-            <div className="absolute w-36 h-64 rounded-full opacity-20 blur-3xl pointer-events-none" style={{ background: "#4F46E5" }} />
+            <div className="absolute w-32 h-48 rounded-full opacity-20 blur-3xl pointer-events-none" style={{ background: "#4F46E5" }} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/avatar-ref.png"
+              src={avatarSrc}
               alt="Athlete"
-              className="relative z-10 h-72 w-auto object-contain"
+              className="relative z-10 h-full w-auto object-contain"
               loading="eager"
             />
           </div>
         </div>
 
-        {/* Right 4 columns */}
-        <ul className="col-span-4 flex flex-col justify-between gap-2 h-80">
+        {/* Right 3 columns */}
+        <ul className="col-span-3 flex flex-col justify-between gap-2 h-full">
           {rightCards.map(({ key, name, Icon }) => {
             const { owned, level, condition } = getCardProps(key);
             return (
