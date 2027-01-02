@@ -9,7 +9,7 @@ import { isAndroidNative, hcCheckPermissions, hcReadActivities } from "../health
 
 function TierStars({ tier = 2 }) {
   const starPath = "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.87L12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z";
-  const filledColor = tier === 1 ? "#94A3B8" : tier === 3 ? "#FBBF24" : "#38BDF8";
+  const filledColor = tier === 1 ? "#6B7280" : tier === 3 ? "#FBBF24" : "#00BFFF";
   return (
     <div className="flex items-center gap-0.5">
       {[1, 2, 3].map((i) => (
@@ -24,23 +24,15 @@ function TierStars({ tier = 2 }) {
 function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
   const pct = (v) => `${Math.min(100, Math.max(0, (v / 10) * 100))}%`;
 
-  const cardStyle = owned
-    ? {
-        background: "linear-gradient(to bottom, rgba(55,66,135,0.95), rgba(25,37,102,0.95))",
-        border: "1px solid #465196",
-        borderBottom: "2px solid #958DA1",
-        boxShadow: "0 6px 14px rgba(5,8,30,0.5), inset 0 1px 0 rgba(255,255,255,0.12)",
-      }
-    : {
-        background: "linear-gradient(to bottom, rgba(45,56,122,0.85), rgba(16,23,66,0.90))",
-        border: "1px solid #465196",
-        borderBottom: "2px solid #958DA1",
-        boxShadow: "0 6px 14px rgba(5,8,30,0.5), inset 0 1px 0 rgba(255,255,255,0.12)",
-      };
+  const cardStyle = {
+    background: "linear-gradient(to bottom, rgba(45,56,122,0.85), rgba(16,23,66,0.90))",
+    border: "1px solid #465196",
+    borderBottom: "2px solid #958DA1",
+    boxShadow: "0 6px 14px rgba(5,8,30,0.5), inset 0 1px 0 rgba(255,255,255,0.12)",
+  };
 
-  const iconContainerStyle = owned
-    ? { background: "rgba(55,66,135,0.80)", border: "1px solid rgba(70,81,150,0.80)", color: "#D2BBFF" }
-    : { background: "rgba(55,66,135,0.80)", border: "1px solid rgba(70,81,150,0.80)", color: "#D2BBFF" };
+  const tierColor = tier === 1 ? "#6B7280" : tier === 3 ? "#FBBF24" : "#00BFFF";
+  const iconContainerStyle = { background: "rgba(55,66,135,0.80)", border: "1px solid rgba(70,81,150,0.80)", color: tierColor };
 
   return (
     <li
@@ -64,20 +56,20 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
         <span className="w-6 flex items-center justify-center flex-shrink-0">
           <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#D2BBFF", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">star</span>
         </span>
-        <div className="relative flex-1 h-3.5 rounded-full overflow-hidden flex items-center justify-center"
+        <div className="relative flex-1 h-2.5 rounded-full overflow-hidden"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
           <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(level), background: "linear-gradient(to right, #4F46E5, #BF037A)" }} />
-          <span className="relative z-10 text-[10px] font-semibold tabular-nums" style={{ color: "#E9DDFF", lineHeight: 1 }}>{level}/10</span>
+          <span className="absolute left-0 right-0 text-center text-[9px] font-semibold tabular-nums leading-none" style={{ color: "#E9DDFF", top: "50%", transform: "translateY(-50%)" }}>{level}/10</span>
         </div>
       </div>
       <div className="flex items-center gap-1.5 w-full">
         <span className="w-6 flex items-center justify-center flex-shrink-0">
           <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#29E283", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">shield</span>
         </span>
-        <div className="relative flex-1 h-3.5 rounded-full overflow-hidden flex items-center justify-center"
+        <div className="relative flex-1 h-2.5 rounded-full overflow-hidden"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
-          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "#065F46" }} />
-          <span className="relative z-10 text-[10px] font-semibold tabular-nums" style={{ color: "#E9DDFF", lineHeight: 1 }}>{condition}/10</span>
+          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "linear-gradient(to right, #065F46, #29E283)" }} />
+          <span className="absolute left-0 right-0 text-center text-[9px] font-semibold tabular-nums leading-none" style={{ color: "#E9DDFF", top: "50%", transform: "translateY(-50%)" }}>{condition}/10</span>
         </div>
       </div>
     </li>
@@ -130,7 +122,7 @@ function GearModal({ card, onClose }) {
             <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="#29E283"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span className="text-xs w-12" style={{ color: "#CCC3D8" }}>State</span>
             <div className="relative flex-1 h-4 rounded-full overflow-hidden flex items-center justify-center" style={{ background: "#374287" }}>
-              <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "#065F46" }} />
+              <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "linear-gradient(to right, #065F46, #29E283)" }} />
               <span className="relative z-10 text-xs font-semibold tabular-nums" style={{ color: "#E9DDFF" }}>{condition}/10</span>
             </div>
           </div>
@@ -299,36 +291,36 @@ export default function Home() {
 
   const dataBySelected = {
     "1": {
-      "T-Shirt": ["A", "0"],
-      "Shorts": ["A", "0"],
-      "Socks": ["A", "0"],
-      "Shoes": ["A", "0"],
-      "Watch": ["A", "0"],
-      "Character": ["A", "0"],
+      "T-Shirt":   ["A", "10", 2],
+      "Shorts":    ["A", "10", 2],
+      "Socks":     ["A", "10", 2],
+      "Shoes":     ["A", "10", 2],
+      "Watch":     ["A", "10", 2],
+      "Character": ["A", "10", 2],
     },
     "2": {
-      "T-Shirt": [,],
-      "Shorts": [,],
-      "Socks": [,],
-      "Shoes": [,],
-      "Watch": [,],
-      "Character": [,],
+      "T-Shirt":   [, "10", 2],
+      "Shorts":    [, "10", 2],
+      "Socks":     [, "10", 2],
+      "Shoes":     [, "10", 2],
+      "Watch":     [, "10", 2],
+      "Character": [, "10", 2],
     },
     "3": {
-      "T-Shirt": ["A", "0"],
-      "Shorts": ["A", "0"],
-      "Socks": ["A", "0"],
-      "Shoes": [,],
-      "Watch": [,],
-      "Character": [,],
+      "T-Shirt":   ["A", "10", 2],
+      "Shorts":    ["A", "10", 2],
+      "Socks":     ["A", "10", 2],
+      "Shoes":     [, "10", 1],
+      "Watch":     [, "10", 1],
+      "Character": [, "10", 1],
     },
     "4": {
-      "T-Shirt": [,],
-      "Shorts": [,],
-      "Socks": ["A", "0"],
-      "Shoes": [,],
-      "Watch": [,],
-      "Character": [,],
+      "T-Shirt":   [, "10", 2],
+      "Shorts":    [, "10", 2],
+      "Socks":     ["A", "10", 2],
+      "Shoes":     [, "10", 2],
+      "Watch":     [, "10", 2],
+      "Character": [, "10", 2],
     },
   };
 
@@ -528,10 +520,10 @@ export default function Home() {
   ];
 
   const getCardProps = (key) => {
-    const [col1, col2] = dataBySelected[selected]?.[key] ?? [];
+    const [col1, col2, tier] = dataBySelected[selected]?.[key] ?? [];
     const owned = col1 !== undefined;
     const level = parseInt(col2) || 0;
-    return { owned, level, condition: level };
+    return { owned, level, condition: level, tier: tier ?? 2 };
   };
 
   return (
@@ -817,7 +809,7 @@ export default function Home() {
         {/* Left 3 columns */}
         <ul className="col-span-3 flex flex-col justify-between gap-2 h-full">
           {leftCards.map(({ key, name, Icon }) => {
-            const { owned, level, condition } = getCardProps(key);
+            const { owned, level, condition, tier } = getCardProps(key);
             return (
               <EquipCard
                 key={key}
@@ -826,7 +818,7 @@ export default function Home() {
                 owned={owned}
                 level={level}
                 condition={condition}
-                tier={2}
+                tier={tier}
                 onClick={() => setGearModal({ name, owned, level, condition })}
               />
             );
@@ -851,7 +843,7 @@ export default function Home() {
         {/* Right 3 columns */}
         <ul className="col-span-3 flex flex-col justify-between gap-2 h-full">
           {rightCards.map(({ key, name, Icon }) => {
-            const { owned, level, condition } = getCardProps(key);
+            const { owned, level, condition, tier } = getCardProps(key);
             return (
               <EquipCard
                 key={key}
@@ -860,7 +852,7 @@ export default function Home() {
                 owned={owned}
                 level={level}
                 condition={condition}
-                tier={2}
+                tier={tier}
                 onClick={() => setGearModal({ name, owned, level, condition })}
               />
             );

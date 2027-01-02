@@ -61,9 +61,18 @@ export default function ShopPage() {
         body: JSON.stringify({ voucherId: pending.id }),
       });
       setPoints(p => p - pending.cost);
-      setCodes(prev => [{ ...pending, date: "Just now", code: "AMZ4-8P2N-9W5L" }, ...prev]);
+      const now = new Date();
+      const pad = n => String(n).padStart(2,"0");
+      const date = `${now.getFullYear()}/${pad(now.getMonth()+1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      setCodes(prev => [{ ...pending, uid: Date.now(), date, status: "pending" }, ...prev]);
+      setTab("history");
     } catch { /* ignore */ }
     setPending(null);
+  };
+
+  const cancelOrder = (uid, cost) => {
+    setCodes(prev => prev.filter(c => c.uid !== uid));
+    setPoints(p => p + cost);
   };
 
   return (
@@ -185,8 +194,8 @@ export default function ShopPage() {
       {tab === "history" && codes.length > 0 && (
         <section aria-label="Redeemed codes">
           <ul className="flex flex-col gap-3">
-            {codes.map((c, i) => (
-              <li key={i}>
+            {codes.map((c) => (
+              <li key={c.uid}>
                 <article
                   className="w-full rounded-lg p-4 flex flex-col gap-3"
                   style={{ background: "#232E6E", border: "1px solid #465196" }}
@@ -194,28 +203,47 @@ export default function ShopPage() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-col gap-0.5">
                       <span className="text-base font-semibold" style={{ color: "#E9DDFF" }}>{c.title}</span>
-                      <span className="text-xs" style={{ color: "#CCC3D8" }}>{c.date} · {c.cost.toLocaleString("en-US")} pts</span>
+                      <span className="text-xs" style={{ color: "#CCC3D8" }}>{c.date} · {c.cost.toLocaleString("fr-FR")} pts</span>
                     </div>
-                    <span
-                      className="px-2 py-0.5 rounded-full text-xs font-semibold"
-                      style={{ background: "#007640", color: "#78FFA9" }}
-                    >Active</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {c.status === "pending" ? (
+                        <>
+                          <span
+                            className="px-2 py-0.5 rounded-full text-xs font-semibold"
+                            style={{ background: "rgba(251,191,36,0.15)", color: "#FBBF24", border: "1px solid rgba(251,191,36,0.3)" }}
+                          >In progress</span>
+                          <button
+                            type="button"
+                            onClick={() => cancelOrder(c.uid, c.cost)}
+                            className="px-2 py-0.5 rounded-full text-xs font-semibold transition-opacity hover:opacity-80"
+                            style={{ background: "rgba(190,18,60,0.15)", color: "#fb7185", border: "1px solid rgba(190,18,60,0.3)" }}
+                          >Cancel</button>
+                        </>
+                      ) : (
+                        <span
+                          className="px-2 py-0.5 rounded-full text-xs font-semibold"
+                          style={{ background: "#007640", color: "#78FFA9" }}
+                        >Active</span>
+                      )}
+                    </div>
                   </div>
-                  <div
-                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-md"
-                    style={{ background: "#101742", border: "1px solid #465196" }}
-                  >
-                    <span className="font-mono text-sm font-semibold tabular-nums" style={{ color: "#D2BBFF" }}>{c.code}</span>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 text-xs font-semibold transition-colors"
-                      style={{ color: "#CCC3D8" }}
-                      onClick={() => navigator.clipboard?.writeText(c.code)}
+                  {c.code && (
+                    <div
+                      className="flex items-center justify-between gap-3 px-3 py-2 rounded-md"
+                      style={{ background: "#101742", border: "1px solid #465196" }}
                     >
-                      <span className="material-symbols-outlined" style={{ fontSize: "16px" }} aria-hidden="true">content_copy</span>
-                      Copy
-                    </button>
-                  </div>
+                      <span className="font-mono text-sm font-semibold tabular-nums" style={{ color: "#D2BBFF" }}>{c.code}</span>
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 text-xs font-semibold"
+                        style={{ color: "#CCC3D8" }}
+                        onClick={() => navigator.clipboard?.writeText(c.code)}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: "16px" }} aria-hidden="true">content_copy</span>
+                        Copy
+                      </button>
+                    </div>
+                  )}
                 </article>
               </li>
             ))}
