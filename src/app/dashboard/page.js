@@ -9,7 +9,7 @@ import { isAndroidNative, hcCheckPermissions, hcReadActivities } from "../health
 
 function TierStars({ tier = 2 }) {
   const starPath = "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.87L12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z";
-  const filledColor = tier === 1 ? "#6B7280" : tier === 3 ? "#FBBF24" : "#00BFFF";
+  const filledColor = tier === 1 ? "#8E9BAA" : tier === 3 ? "#FBBF24" : "#29D4FF";
   return (
     <div className="flex items-center gap-0.5">
       {[1, 2, 3].map((i) => (
@@ -31,8 +31,8 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
     boxShadow: "0 6px 14px rgba(5,8,30,0.5), inset 0 1px 0 rgba(255,255,255,0.12)",
   };
 
-  const tierColor = tier === 1 ? "#6B7280" : tier === 3 ? "#FBBF24" : "#00BFFF";
-  const iconContainerStyle = { background: "rgba(55,66,135,0.80)", border: "1px solid rgba(70,81,150,0.80)", color: tierColor };
+  const tierColor = tier === 1 ? "#8E9BAA" : tier === 3 ? "#FBBF24" : "#29D4FF";
+  const iconContainerStyle = { background: "rgba(55,66,135,0.80)", border: `1px solid ${tierColor}`, color: tierColor };
 
   return (
     <li
@@ -48,7 +48,7 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
           <Icon style={{ fontSize: 16 }} />
         </div>
         <div className="flex flex-col min-w-0">
-          <span className="text-[11px] font-semibold tracking-wide leading-tight truncate" style={{ color: "#E9DDFF" }}>{name}</span>
+          <span className="text-[11px] font-semibold tracking-wide leading-tight truncate" style={{ color: tierColor }}>{name}</span>
           <TierStars tier={tier} />
         </div>
       </div>
@@ -59,7 +59,6 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
         <div className="relative flex-1 h-2.5 rounded-full overflow-hidden"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
           <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(level), background: "linear-gradient(to right, #4F46E5, #BF037A)" }} />
-          <span className="absolute left-0 right-0 text-center text-[9px] font-semibold tabular-nums leading-none" style={{ color: "#E9DDFF", top: "50%", transform: "translateY(-50%)" }}>{level}/10</span>
         </div>
       </div>
       <div className="flex items-center gap-1.5 w-full">
@@ -69,7 +68,6 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
         <div className="relative flex-1 h-2.5 rounded-full overflow-hidden"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
           <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(condition), background: "linear-gradient(to right, #065F46, #29E283)" }} />
-          <span className="absolute left-0 right-0 text-center text-[9px] font-semibold tabular-nums leading-none" style={{ color: "#E9DDFF", top: "50%", transform: "translateY(-50%)" }}>{condition}/10</span>
         </div>
       </div>
     </li>
