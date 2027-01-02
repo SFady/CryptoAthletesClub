@@ -21,6 +21,7 @@ export default function ShopPage() {
   const [pointValue, setPointValue] = useState(null);
   const [codes, setCodes] = useState([]);
   const [pending, setPending] = useState(null);
+  const [tab, setTab] = useState("available");
 
   useEffect(() => {
     const USER_ID_MAP = { usopp: "1", dteach: "2", nicor: "3", jinbe: "4" };
@@ -92,8 +93,26 @@ export default function ShopPage() {
         </div>
       </section>
 
+      {/* Tab selector */}
+      <div className="grid grid-cols-2 gap-1 p-1.5 rounded-md" style={{ background: "#101742", border: "1px solid #465196" }}>
+        {[{ id: "available", label: "Available" }, { id: "history", label: "History" }].map(t => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className="py-2 rounded-sm text-sm font-semibold transition-colors"
+            style={{
+              background: tab === t.id ? "#2D387A" : "transparent",
+              color: tab === t.id ? "#E9DDFF" : "#CCC3D8",
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
       {/* Vouchers */}
-      <section aria-label="Amazon gift cards">
+      {tab === "available" && <section aria-label="Amazon gift cards">
         <ul className="flex flex-col gap-3">
           {VOUCHERS.map(v => {
             const affordable = points !== null && points >= v.cost;
@@ -160,10 +179,10 @@ export default function ShopPage() {
             );
           })}
         </ul>
-      </section>
+      </section>}
 
       {/* Redeemed Codes */}
-      {codes.length > 0 && (
+      {tab === "history" && codes.length > 0 && (
         <section aria-label="Redeemed codes">
           <ul className="flex flex-col gap-3">
             {codes.map((c, i) => (
@@ -202,6 +221,9 @@ export default function ShopPage() {
             ))}
           </ul>
         </section>
+      )}
+      {tab === "history" && codes.length === 0 && (
+        <p className="text-sm text-center py-8" style={{ color: "#CCC3D8" }}>No redemption yet</p>
       )}
 
       {/* Confirmation Modal */}

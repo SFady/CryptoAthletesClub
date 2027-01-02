@@ -93,7 +93,7 @@ function Leaderboard({ rows, valueKey, valueLabel, renderValue }) {
             key={idx}
             className="grid items-center gap-3 px-3 py-2.5"
             style={{
-              borderTop: idx > 0 ? "1px solid rgba(70,81,150,0.12)" : "none",
+              borderTop: idx > 0 ? "1px solid rgba(70,81,150,0.35)" : "none",
               gridTemplateColumns: "28px 1fr auto",
               background: idx === 0 ? "rgba(79,70,229,0.12)" : "transparent",
             }}
