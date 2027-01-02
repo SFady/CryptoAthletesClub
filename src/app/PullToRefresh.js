@@ -42,7 +42,7 @@ export default function PullToRefresh() {
   if (!refreshing) return null;
 
   return (
-    <div className="fixed top-16 left-0 right-0 flex justify-center z-50 md:hidden">
+    <div className="fixed left-0 right-0 flex justify-center z-50 md:hidden" style={{ top: "max(5rem, calc(env(safe-area-inset-top, 0px) + 4rem))" }}>
       <span className="text-white/70 text-xs bg-white/10 px-3 py-1 rounded-full animate-pulse">
         Refreshing…
       </span>
