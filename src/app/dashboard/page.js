@@ -54,16 +54,16 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
       </div>
       <div className="flex items-center gap-1.5 w-full">
         <span className="w-6 flex items-center justify-center flex-shrink-0">
-          <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#D2BBFF", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">star</span>
+          <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#8E9BAA", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">star</span>
         </span>
         <div className="relative flex-1 h-2.5 rounded-full overflow-hidden"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
-          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(level), background: "linear-gradient(to right, #4F46E5, #BF037A)" }} />
+          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(level), background: "linear-gradient(to right, #5B21B6, #A78BFA)" }} />
         </div>
       </div>
       <div className="flex items-center gap-1.5 w-full">
         <span className="w-6 flex items-center justify-center flex-shrink-0">
-          <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#29E283", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">shield</span>
+          <span className="material-symbols-outlined" style={{ fontSize: "12px", lineHeight: 1, color: "#8E9BAA", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">shield</span>
         </span>
         <div className="relative flex-1 h-2.5 rounded-full overflow-hidden"
           style={{ background: "rgba(16,23,66,0.90)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
