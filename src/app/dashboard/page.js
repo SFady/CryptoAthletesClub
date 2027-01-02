@@ -791,7 +791,7 @@ export default function Home() {
       </div>
 
       {/* Equipment section */}
-      <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-stretch gap-2 py-4" style={{ height: "320px" }}>
+      <section className="relative w-full max-w-md md:max-w-[550px] mx-auto grid grid-cols-12 items-stretch gap-2" style={{ height: "300px" }}>
         {/* Left 3 columns */}
         <ul className="col-span-3 flex flex-col justify-between gap-2 h-full">
           {leftCards.map(({ key, name, Icon }) => {
@@ -812,14 +812,15 @@ export default function Home() {
         </ul>
 
         {/* Center 6 columns — avatar */}
-        <div className="col-span-6 flex items-center justify-center h-full">
+        <div className="col-span-6 flex items-center justify-center h-full overflow-hidden">
           <div className="relative flex items-center justify-center w-full h-full">
             <div className="absolute w-32 h-48 rounded-full opacity-20 blur-3xl pointer-events-none" style={{ background: "#4F46E5" }} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={avatarSrc}
               alt="Athlete"
-              className="relative z-10 h-full w-auto object-contain"
+              className="relative z-10 w-auto object-contain"
+              style={{ height: "290px" }}
               loading="eager"
             />
           </div>
