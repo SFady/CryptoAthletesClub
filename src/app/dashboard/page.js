@@ -207,6 +207,7 @@ export default function Home() {
   const [earnedToast, setEarnedToast] = useState(null);
   const [isAndroid, setIsAndroid] = useState(false);
   const [activitySource, setActivitySource] = useState("strava");
+  const [fetchingActivities, setFetchingActivities] = useState(false);
 
   const fetchBoostMax = async (athleteId) => {
     try {
@@ -434,10 +435,11 @@ export default function Home() {
   };
 
   const handleHCButton = async () => {
+    setFetchingActivities(true);
     try {
       const { user } = JSON.parse(localStorage.getItem("auth_session") ?? "{}");
       const userId = { usopp: "1", dteach: "2", nicor: "3", jinbe: "4" }[user];
-      if (!userId) return;
+      if (!userId) { setFetchingActivities(false); return; }
       const { hasAllPermissions } = await hcCheckPermissions();
       if (!hasAllPermissions) {
         alert("Autorise d'abord Health Connect dans la page Profil");
@@ -485,6 +487,8 @@ export default function Home() {
       setStravaPopup(true);
     } catch (e) {
       console.error("HC activities error:", e);
+    } finally {
+      setFetchingActivities(false);
     }
   };
 
@@ -696,13 +700,21 @@ export default function Home() {
         {isAndroid ? (
           <button
             onClick={handleHCButton}
+            disabled={fetchingActivities}
             title="Fetch Health Connect activities"
             className="inline-flex items-center justify-center gap-2 h-12 px-4 rounded-md transition-colors"
             style={{ background: "#2D387A", border: "1px solid #465196", color: "#E9DDFF" }}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 flex-shrink-0" style={{ color: "#29E283" }}>
-              <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
-            </svg>
+            {fetchingActivities ? (
+              <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 animate-spin flex-shrink-0">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={3} strokeOpacity="0.25"/>
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="#29E283" strokeWidth={3} strokeLinecap="round"/>
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 flex-shrink-0" style={{ color: "#29E283" }}>
+                <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
+              </svg>
+            )}
             <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "18px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-6 h-6 flex-shrink-0" style={{ color: "#D2BBFF" }}>
               <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
@@ -715,10 +727,11 @@ export default function Home() {
             disabled={!stravaConnected}
             onClick={async () => {
               if (!stravaConnected) return;
+              setFetchingActivities(true);
               try {
                 const { user } = JSON.parse(localStorage.getItem("auth_session") ?? "{}");
                 const userId = { usopp: "1", dteach: "2", nicor: "3", jinbe: "4" }[user];
-                if (!userId) return;
+                if (!userId) { setFetchingActivities(false); return; }
                 const [stravaRes, dbRes] = await Promise.all([
                   fetch(`/api/strava/activities?userId=${userId}`, { headers: authHeader() }),
                   fetch(`/api/get-users-activities?userId=${userId}&limit=1000`, { headers: authHeader() }),
@@ -746,7 +759,9 @@ export default function Home() {
                 setMaxDefits(Number(dbData.result?.[0]?.max_defits ?? 0));
                 setActivitySource("strava");
                 setStravaPopup(true);
-              } catch { /* ignore */ }
+              } catch { /* ignore */ } finally {
+                setFetchingActivities(false);
+              }
             }}
             title="Fetch Strava activities"
             className="inline-flex items-center justify-center gap-2 h-12 px-4 rounded-md transition-colors"
@@ -758,9 +773,16 @@ export default function Home() {
               cursor: stravaConnected ? "pointer" : "not-allowed",
             }}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 flex-shrink-0" style={{ color: "#29E283" }}>
-              <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
-            </svg>
+            {fetchingActivities ? (
+              <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 animate-spin flex-shrink-0">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={3} strokeOpacity="0.25"/>
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="#29E283" strokeWidth={3} strokeLinecap="round"/>
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 flex-shrink-0" style={{ color: "#29E283" }}>
+                <path d="M2.5 12h3.5l2.2-6.5 3.6 13 2.5-6.5h7.2"/>
+              </svg>
+            )}
             <span className="material-symbols-outlined flex-shrink-0" style={{ fontSize: "18px", lineHeight: 1, color: "#CCC3D8" }} aria-hidden="true">arrow_forward</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-6 h-6 flex-shrink-0" style={{ color: "#D2BBFF" }}>
               <rect x="6" y="2" width="12" height="20" rx="2.6" fill="currentColor" fillOpacity="0.16"/>
