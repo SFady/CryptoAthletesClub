@@ -784,7 +784,7 @@ export default function Home() {
       </div>
 
       {/* Activity type segmented tabs */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-md"
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-md mb-2"
         style={{ background: "#101742", border: "1px solid #465196" }}>
         {activityTabs.map(({ key, label, icon }) => (
           <button
@@ -859,7 +859,7 @@ export default function Home() {
       </section>
 
       {/* Max Reward Available */}
-      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-full flex items-center justify-between px-6 py-3"
+      <div className="w-full max-w-sm md:max-w-[550px] mx-auto rounded-full flex items-center justify-between px-6 py-3 mt-2"
         style={{ background: "#2D387A", border: "1px solid #465196" }}>
         <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#E9DDFF" }}>Max Reward Available</span>
         <div className="flex flex-col items-end">
