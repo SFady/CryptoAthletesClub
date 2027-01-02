@@ -27,9 +27,9 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
   const cardStyle = owned
     ? {
         background: "linear-gradient(to bottom, rgba(55,66,135,0.95), rgba(25,37,102,0.95))",
-        border: "1px solid #29E283",
-        borderBottom: "2px solid #29E283",
-        boxShadow: "0 8px 20px rgba(41,226,131,0.18), inset 0 1px 0 rgba(255,255,255,0.18)",
+        border: "1px solid #465196",
+        borderBottom: "2px solid #958DA1",
+        boxShadow: "0 6px 14px rgba(5,8,30,0.5), inset 0 1px 0 rgba(255,255,255,0.12)",
       }
     : {
         background: "linear-gradient(to bottom, rgba(45,56,122,0.85), rgba(16,23,66,0.90))",
@@ -39,7 +39,7 @@ function EquipCard({ name, Icon, owned, level, condition, tier = 2, onClick }) {
       };
 
   const iconContainerStyle = owned
-    ? { background: "rgba(41,226,131,0.15)", border: "1px solid rgba(41,226,131,0.4)", color: "#29E283" }
+    ? { background: "rgba(55,66,135,0.80)", border: "1px solid rgba(70,81,150,0.80)", color: "#D2BBFF" }
     : { background: "rgba(55,66,135,0.80)", border: "1px solid rgba(70,81,150,0.80)", color: "#D2BBFF" };
 
   return (
