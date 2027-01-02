@@ -19,26 +19,30 @@ const VOUCHER_AMOUNTS = [
 export default function ShopPage() {
   const [points, setPoints] = useState(null);
   const [pointValue, setPointValue] = useState(null);
+  const [dollars, setDollars] = useState(null);
+  const [userId, setUserId] = useState(null);
   const [codes, setCodes] = useState([]);
   const [pending, setPending] = useState(null);
   const [tab, setTab] = useState("available");
 
   useEffect(() => {
     const USER_ID_MAP = { usopp: "1", dteach: "2", nicor: "3", jinbe: "4" };
-    let userId = "1";
+    let uid = "1";
     try {
       const { user } = JSON.parse(localStorage.getItem("auth_session") ?? "{}");
-      userId = USER_ID_MAP[user] ?? "1";
+      uid = USER_ID_MAP[user] ?? "1";
     } catch { /* ignore */ }
+    setUserId(Number(uid));
 
     Promise.all([
-      fetch(`/api/get-user-defit-amount?id=${userId}`, { headers: authHeader() }).then(r => r.json()),
+      fetch(`/api/get-user-defit-amount?id=${uid}`, { headers: authHeader() }).then(r => r.json()),
       fetch("/api/app-config?key=point_value_$", { headers: authHeader() }).then(r => r.json()),
     ]).then(([defit, config]) => {
       const pv = Number(config.value) || null;
       setPointValue(pv);
-      const dollars = Number(defit.dollars ?? 0);
-      setPoints(pv ? Math.round(dollars / pv) : 0);
+      const d = Number(defit.dollars ?? 0);
+      setDollars(d);
+      setPoints(pv ? Math.round(d / pv) : 0);
     }).catch(() => setPoints(0));
   }, []);
 
@@ -60,7 +64,20 @@ export default function ShopPage() {
         headers: { ...authHeader(), "Content-Type": "application/json" },
         body: JSON.stringify({ voucherId: pending.id }),
       });
+      const spentDollars = pointValue ? pending.cost * pointValue : null;
+      fetch("/api/logs", {
+        method: "POST",
+        headers: { ...authHeader(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          log_type_id: 1,
+          user_id: userId,
+          value1: String(pending.cost),
+          value2: dollars !== null ? dollars.toFixed(2) : null,
+          value3: dollars !== null && spentDollars !== null ? (dollars - spentDollars).toFixed(2) : null,
+        }),
+      }).catch(() => {});
       setPoints(p => p - pending.cost);
+      setDollars(d => d !== null && spentDollars !== null ? d - spentDollars : d);
       const now = new Date();
       const pad = n => String(n).padStart(2,"0");
       const date = `${now.getFullYear()}/${pad(now.getMonth()+1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -71,8 +88,21 @@ export default function ShopPage() {
   };
 
   const cancelOrder = (uid, cost) => {
+    const refundDollars = pointValue ? cost * pointValue : null;
+    fetch("/api/logs", {
+      method: "POST",
+      headers: { ...authHeader(), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        log_type_id: 1,
+        user_id: userId,
+        value1: String(cost),
+        value2: dollars !== null ? dollars.toFixed(2) : null,
+        value3: dollars !== null && refundDollars !== null ? (dollars + refundDollars).toFixed(2) : null,
+      }),
+    }).catch(() => {});
     setCodes(prev => prev.filter(c => c.uid !== uid));
     setPoints(p => p + cost);
+    setDollars(d => d !== null && refundDollars !== null ? d + refundDollars : d);
   };
 
   return (
